@@ -43,6 +43,19 @@ jobs:
           tar -xzf "$tarball" trivy
           sudo install -m 0755 trivy /usr/local/bin/trivy
 
+      # Trivy resolves parent POMs and BOMs of api/pom.xml. From the shared runner IP, Maven
+      # Central answers 429. A populated, cached local repository lets Trivy read them locally.
+      - name: Cache Maven repository
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('api/pom.xml') }}
+          restore-keys: maven-
+
+      - name: Resolve Maven dependencies
+        working-directory: api
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./mvnw -q -B dependency:resolve
+
       - name: Run security scan
         run: |
           steps="semgrep pins trivy"
