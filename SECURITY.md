@@ -60,8 +60,8 @@ version policy and security posture.
 | **Checkstyle** | Java style + structure | Maven `validate` phase | Hard gate (`failOnViolation=true`) |
 | **JaCoCo** | Java coverage | Maven `verify` phase | Hard gate: merged unit+IT line coverage ≥ 70% (`jacoco.line-coverage.minimum` in `api/pom.xml`; ratchet toward 80%) |
 | **ESLint + `tsc --noEmit`** | TypeScript types + style | `npm run lint` (local + CI) | Hard gate on errors |
-| **Semgrep** | Security, secrets, OWASP rules | `scripts/security_scan.sh` and `doctor` | Local gate; metrics and tracing disabled |
-| **Trivy (`fs`)** | OS / dep CVEs: Maven, npm lockfile, pinned Python lockfiles (`db/requirements.txt`) | On-demand local + ad-hoc CI | HIGH/CRITICAL = 0 maintained on `main`; `security_scan.sh` fails on unpinned Python requirements, which Trivy skips |
+| **Semgrep** | Security, secrets, OWASP rules | GitHub Actions `security.yml` (push/PR, weekly); `scripts/security_scan.sh` | Blocks on findings; metrics and tracing disabled |
+| **Trivy (`fs`)** | OS / dep CVEs: Maven, npm lockfile, pinned Python lockfiles (`db/requirements.txt`) | GitHub Actions `security.yml` (push/PR, weekly); `scripts/security_scan.sh` | HIGH/CRITICAL = 0 maintained on `main`; `security_scan.sh` fails on unpinned Python requirements, which Trivy skips |
 | **SonarQube** (internal, `10.16.35.113:9000`) | Static analysis (api + ui) | `scripts/security_scan.sh` (mandatory, internal network) | Blocks on any vulnerability; hotspots and other high-priority issues warn; checked-in issue snapshots are compacted to active critical/high-priority findings |
 | **CircleCI** | Backend `mvn verify` + frontend webpack build | On every push | Hard gate |
 

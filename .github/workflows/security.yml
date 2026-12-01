@@ -1,0 +1,52 @@
+name: Security Scan
+
+# Push/PR: Semgrep, Python pin guard and Trivy block on findings.
+# Weekly: the same steps plus npm audit, because new CVEs appear without a commit.
+# FOSSA and SonarQube need an API key or the internal network; they run in
+# scripts/security_scan.sh locally (weekly launchd job, doctor, before release).
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+# Opt in to the Node 24 runtime for JS actions (GitHub default from 2026-06-02).
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SEMGREP_VERSION: "1.187.0"
+  TRIVY_VERSION: "0.76.0"
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Install Semgrep
+        run: python3 -m pip install --user "semgrep==${SEMGREP_VERSION}"
+
+      # Release tarball with a checksum check: no unpinned third-party action or install script.
+      - name: Install Trivy
+        run: |
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          tarball="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfLO "$base/$tarball"
+          curl -sSfL "$base/trivy_${TRIVY_VERSION}_checksums.txt" | grep " ${tarball}\$" | sha256sum -c -
+          tar -xzf "$tarball" trivy
+          sudo install -m 0755 trivy /usr/local/bin/trivy
+
+      - name: Run security scan
+        run: |
+          steps="semgrep pins trivy"
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            steps="$steps npm-audit"
+          fi
+          PATH="$HOME/.local/bin:$PATH" ./scripts/security_scan.sh $steps

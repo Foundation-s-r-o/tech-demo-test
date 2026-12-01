@@ -40,8 +40,8 @@ Chosen option: a **GitHub-native, layered gate**. Blocking vs advisory:
 | CodeQL default setup | push/PR/weekly | reports |
 | Dependabot (Maven + npm) | weekly | opens PRs |
 | FOSSA (license + vuln) | GitHub Action on `main`; `scripts/security_scan.sh` | Action scan-only; local gate blocks HIGH/CRITICAL vulns, licence policy advisory |
-| Trivy `fs` | on-demand / `security_scan.sh` | HIGH/CRITICAL kept at 0 |
-| Semgrep | `scripts/security_scan.sh` | metrics off; advisory |
+| Trivy `fs` | GitHub Action `security.yml` (push/PR, weekly); `security_scan.sh` | blocks on HIGH/CRITICAL |
+| Semgrep | GitHub Action `security.yml` (push/PR, weekly); `security_scan.sh` | blocks on findings; metrics off |
 | SonarQube (internal) | `scripts/security_scan.sh` (mandatory) | blocks on vulnerabilities; hotspots and other issues advisory |
 
 Integration tests run on **in-memory H2 only — no Docker / Testcontainers**
@@ -69,7 +69,7 @@ unresolved.
 
 ## More Information
 
-Source of truth: `.circleci/config.yml`, `.github/workflows/fossa.yml`,
+Source of truth: `.circleci/config.yml`, `.github/workflows/fossa.yml`, `.github/workflows/security.yml`,
 `api/checkstyle/`, `scripts/security_scan.sh`, and the gate tables in
 [`README.md`](../../README.md) / [`SECURITY.md`](../../SECURITY.md). A project on
 an internal CI host would implement the same intent (continuous static analysis,

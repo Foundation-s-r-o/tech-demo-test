@@ -77,81 +77,30 @@ documentation cleanup follows [`docs/DOCUMENTATION_HYGIENE.md`](docs/DOCUMENTATI
 - Generate API client: `npm run generate-openapi-services`
 
 ### Project Health & Quality
-- **Comprehensive health check / single harness entry point**: `./doctor` — UI build + lint,
-  `mvnw clean verify` (incl. the JaCoCo coverage gate), Playwright smoke + Storybook smoke +
-  **full E2E suite**, OpenAPI client-drift check, security scans (Semgrep/Trivy/npm audit),
-  and the security gate `scripts/security_scan.sh` (Semgrep, Trivy, npm audit, FOSSA, SonarQube;
-  FOSSA and SonarQube are mandatory). Slow (starts both app servers for E2E); requires ports 8080/8082 free.
-  Test-harness strategy: [`docs/ADR/0010`](docs/ADR/0010-test-harness-playwright-e2e.md).
-- **License scanning**: `fossa analyze`
-- **Security testing**: `fossa test`
+- **Full harness (stage S5)**: `./doctor` — UI build and lint, `mvnw clean verify`, app and Storybook smoke, the full E2E suite, OpenAPI client drift, and `scripts/security_scan.sh`. Slow; needs ports 8080/8082 free. Test-harness strategy: [`docs/ADR/0010`](docs/ADR/0010-test-harness-playwright-e2e.md).
 
 ## Verifying Code Changes
 
-Choose verification depth by **total net lines changed** (added + removed across all files — the
-`git diff --stat` total).
+Run each check at the stage where it pays off. CI (S3) repeats the local checks on every push; local runs keep `main` green, because changes go straight to `main`. Fix every error. Flag every warning you leave behind in the summary.
 
-### Small change — ≤ 50 net lines
-ESLint is sufficient for frontend-only changes:
-```bash
-cd ui && npm run lint          # tsc --noEmit + eslint src/ — both must pass
-```
-For backend-only small changes, run `cd api && ./mvnw checkstyle:check test`.
-Fix every error. Warnings are usually fine — **flag any you leave behind** in your summary.
+| Stage | When | Run |
+| --- | --- | --- |
+| S1 Commit | every commit | UI changed: `cd ui && npm run lint`. Backend changed: `cd api && ./mvnw checkstyle:check test`. UI shell, routing, `index.html` or webpack changed: `npm run smoke`. Stories or `.storybook/` changed: `npm run smoke:storybook`. Controller or DTO changed: refresh the OpenAPI contract (see E2E conventions) and run `scripts/check_openapi_drift.sh`. |
+| S2 Before push, risky change | > 50 net lines (`git diff --stat` total); auth (`ui/src/common/auth/*`, backend `auth/`); API (`ui/src/api/*`, `ui/src/common/axiosClient.ts`, controllers, DTOs); routing; forms; backend `infrastructure/`; dependency files | S1 checks, `cd api && ./mvnw clean verify`, and the full E2E suite `cd ui && npx playwright test`. Dependency files changed: `scripts/security_scan.sh pins trivy npm-audit fossa`. More than 50 lines or security-relevant code: `scripts/security_scan.sh semgrep sonar` (after `verify`). |
+| S3 Push | automatic | CircleCI: npm audit, lint, build, `mvn verify`, OpenAPI client drift, app and Storybook smoke, full E2E. GitHub Actions: `security.yml` (Semgrep, Python pins, Trivy), FOSSA scan, CodeQL; GitGuardian on PRs. Check the CI result at the end of the task. |
+| S4 Weekly | Monday | `security.yml` schedule (adds npm audit). Local launchd job `scripts/weekly_security_scan.sh` runs every step, including FOSSA and SonarQube (install with `scripts/install_weekly_scan.sh`). |
+| S5 Release | before every tag | `./doctor` (all checks above) and green S3 on the release commit. |
 
-### Big change — > 50 net lines
-Run the full suite and **fix all errors** before reporting done. Warnings are generally
-acceptable but must be flagged (call out anything new or security-relevant). All scan artifacts
-go under `docs/`.
+**Notes:**
+- `mvnw verify` runs integration tests on in-memory H2 only. A Docker or Testcontainers start is a regression. If `jacoco:check` trips (floor: `jacoco.line-coverage.minimum` in `api/pom.xml`), add tests; do not lower the floor.
+- `scripts/security_scan.sh [step ...]` runs `semgrep pins trivy npm-audit fossa sonar`; without arguments it runs all of them. FOSSA and SonarQube need `FOSSA_API_KEY`, `SONAR_TOKEN` and the internal network.
+- Refresh `docs/trivy-report.txt` after dependency changes. Neutralise the Docker config first, or a failed DB pull leaves the previous report in place: `export DOCKER_CONFIG=$(mktemp -d) && trivy fs . --scanners vuln --format table --output docs/trivy-report.txt`.
 
-```bash
-# 1. Frontend lint + type-check (gate)
-cd ui && npm run lint
-
-# 2. Backend: style + unit tests + integration tests + coverage
-cd api && ./mvnw clean verify          # Checkstyle (validate phase), all unit + integration tests, JaCoCo.
-#   ITs run on in-memory H2 only — NO Docker / Testcontainers. If anything tries to start a
-#   Docker container, that's a regression — flag it.
-#   jacoco:check gates merged unit+IT line coverage (floor: jacoco.line-coverage.minimum
-#   in api/pom.xml) — if it trips, add tests; don't lower the floor.
-
-# 3. Playwright smoke tests (see below) — run after major changes
-cd ui && npm run smoke                 # app smoke (auto-starts dev server :8090)
-cd ui && npm run smoke:storybook       # Storybook smoke (auto-starts :6007)
-
-# 3b. Playwright full E2E suite — run after major changes (and always for auth/API changes).
-#     Auto-starts BOTH servers (API :8082 with profiles local,e2e on in-mem H2; UI :8080);
-#     ports must be free (reuseExistingServer: false). Covers login/failed login/logout,
-#     main/person pages, birth-record office scoping, GDPR DSR, audit-chain verification,
-#     citizen /me, agency authorization, axe-core accessibility (serious/critical gate),
-#     theme-toggle persistence, and the live OpenAPI spec vs committed ui/api-docs.json.
-cd ui && npx playwright test           # or: npm run playwright
-
-# 4. Trivy — filesystem vuln scan, run in repo ROOT. Write only the compact text report.
-#    NOTE: Trivy pulls its vuln DB from a public OCI mirror via the Docker config.
-#    If Docker Desktop is absent the `docker-credential-desktop` helper is missing
-#    and the DB download FATAL-errors — but `--output` leaves the PREVIOUS report
-#    in place, so a stale file looks like a fresh pass. Neutralise the Docker
-#    config first so Trivy does an anonymous pull (security_scan.sh does this too):
-export DOCKER_CONFIG=$(mktemp -d)
-trivy fs . --scanners vuln --format table --output docs/trivy-report.txt
-
-# 5. Security gate — Semgrep, Trivy, npm audit, FOSSA, SonarQube. Run after step 2 (Sonar
-#    needs api/target/classes and the JaCoCo report). Needs FOSSA_API_KEY, SONAR_TOKEN and the
-#    internal network for SonarQube. Writes docs/sonar-*.json. Gate rules are in the script.
-./scripts/security_scan.sh
-```
-
-**Then read the outputs and act on them:**
+**Act on the outputs:**
 - ESLint / tsc / Checkstyle: errors → fix; warnings → flag.
-- `docs/trivy-report.txt`: CRITICAL/HIGH CVEs → fix (minimal safe bump; see dependency
-  constraints in `../CLAUDE.md`); MEDIUM/LOW → flag. CVEs with no released fix → flag, don't churn.
-- Sonar: bugs and vulnerabilities → fix; CRITICAL code smells → fix; lesser smells / hotspots →
-  flag and triage. Dashboards: `http://10.16.35.113:9000/dashboard?id=tech-demo-api` (and `...-ui`).
-- Smoke tests: any failure → fix the underlying error, not the test.
-
-Escalate to the full suite regardless of line count when touching: `ui/src/common/auth/*`,
-`ui/src/common/axiosClient.ts`, `ui/src/api/*`, or backend `auth/` / `infrastructure/`.
+- Trivy, npm audit, FOSSA: CRITICAL/HIGH CVEs → fix (minimal safe bump; see dependency constraints in `../CLAUDE.md`); MEDIUM/LOW → flag. CVEs with no released fix → flag, don't churn.
+- Sonar: bugs and vulnerabilities → fix; CRITICAL code smells → fix; lesser smells / hotspots → flag and triage. Dashboards: `http://10.16.35.113:9000/dashboard?id=tech-demo-api` (and `...-ui`).
+- Smoke and E2E tests: any failure → fix the underlying error, not the test.
 
 ### Playwright smoke tests
 
@@ -234,16 +183,17 @@ Active workflows (`.github/workflows/`):
 | File | Trigger | What it does |
 | ---- | ------- | ------------ |
 | `fossa.yml` | push/PR on `main` | FOSSA license + vuln scan (scan-only, no test gate) |
+| `security.yml` | push/PR on `main`, Monday 05:00 UTC, manual | `scripts/security_scan.sh semgrep pins trivy` (blocking); the schedule adds `npm-audit` |
 
 GitHub-managed (not in `.github/workflows/`):
 - **CodeQL default setup** — runs on push/PR/weekly across `java-kotlin`,
   `javascript-typescript`, `actions`. This is the real CodeQL coverage; do not add a custom
   `code-scan.yml`.
 - **Dependabot Updates** — `.github/dependabot.yml` schedules weekly Maven (`/api`) and npm
-  (`/ui`) bumps.
+  (`/ui`) bumps, plus pip (`/db`).
 
 **CircleCI** runs the actual build gate: backend `./mvnw verify` + frontend audit, lint, and build,
-plus the `e2e-playwright` job (app smoke + full Playwright E2E suite as a push-time gate). Key
+plus the `e2e-playwright` job (OpenAPI client drift, app and Storybook smoke, full Playwright E2E suite). Key
 notes in `.circleci/config.yml`:
 - `cimg/openjdk:21.0` (matches project Java 21 LTS). The `e2e-playwright` job uses
   `cimg/openjdk:21.0-node` (JDK 21 + Node in one image — the E2E webServer boots the API via
@@ -271,7 +221,7 @@ Release regularly. One SemVer tag `vMAJOR.MINOR.PATCH` covers the whole product 
 | Breaking change: REST/OpenAPI contract, DB schema without backward compatibility, removed config | MINOR | MAJOR |
 | No trigger, but unreleased commits on `main` older than 4 weeks | PATCH or MINOR | PATCH or MINOR |
 
-**Preconditions.** The full verification suite ("Big change" above) passed, and CircleCI is green on the release commit.
+**Preconditions.** Stage S5 in "Verifying Code Changes" passed.
 
 **Procedure.** Claude makes a release only after Jozef approves the version. A tag push is outward-facing and permanent.
 

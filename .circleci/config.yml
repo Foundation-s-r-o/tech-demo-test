@@ -55,8 +55,8 @@ jobs:
           paths:
             - ~/.m2/repository
   e2e-playwright:
-    # Playwright push-time gate: app smoke + full E2E suite (auth, authz, GDPR,
-    # audit chain, a11y, OpenAPI drift). The E2E webServer boots the API via
+    # Playwright push-time gate: OpenAPI client drift, app + Storybook smoke, and
+    # the full E2E suite (auth, authz, GDPR, audit chain, a11y, OpenAPI contract). The E2E webServer boots the API via
     # ./mvnw spring-boot:run on in-mem H2, so this executor needs JDK 21 and
     # Node in one image; no Docker-in-Docker needed.
     docker:
@@ -97,8 +97,15 @@ jobs:
           paths:
             - ~/.cache/ms-playwright
       - run:
+          # Needs Node and a JRE (the generator), so it runs in this image.
+          name: OpenAPI client drift (generated client vs api-docs.json)
+          command: ~/project/scripts/check_openapi_drift.sh
+      - run:
           name: App smoke tests (backend-free, dev server on :8090)
           command: npm run smoke
+      - run:
+          name: Storybook smoke tests (Storybook on :6007)
+          command: npm run smoke:storybook
       - run:
           # --reporter=list,html keeps the config's HTML report (same default
           # playwright-report/ folder) and adds per-test stdout so the step
@@ -120,6 +127,9 @@ jobs:
       - store_artifacts:
           path: ~/project/docs/smoke-app.log
           destination: logs/smoke-app.log
+      - store_artifacts:
+          path: playwright-report-storybook
+          destination: playwright-storybook-report
   deploy:
     # This is an example deploy job, not actually used by the workflow
     docker:
