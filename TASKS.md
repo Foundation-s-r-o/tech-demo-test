@@ -283,6 +283,66 @@ intentional divergence in the task or a local ADR.
     - Clarification: `eslint-plugin-react` 7.x declares ESLint <= 9 and runs on ESLint 10 only with an explicit `settings.react.version`. TypeScript 7 has no classic compiler API, so `ts-loader` and `typescript-eslint` (TypeScript < 6.1) cannot use it. The source already compiles cleanly under `tsc` 7.
     - How: watch for an ESLint 10 release of `eslint-plugin-react` (or move to `@eslint-react/eslint-plugin`) and a TypeScript 7 release of `typescript-eslint`. Then restore `"version": "detect"`, bump TypeScript, replace `ts-loader` if it still needs the classic API, and drop `--legacy-peer-deps` from CircleCI, `ui/scripts/build.sh`, and CLAUDE.md.
 
+36. **[Critical]** Resolve the OpenAPI source of truth.
+    - Goal: one API contract. TASKS.md declares `db/openapi.yaml`, while [ADR-0006](docs/ADR/0006-rest-openapi-generated-client.md), `docs/ARCHITECTURE.md`, `ui/package.json` and the tests use the springdoc spec in `ui/api-docs.json`.
+    - Clarification: affects task 15. Do not build task 15's dual-contract gate.
+    - How: keep the accepted code-first model and demote `db/openapi.yaml` to a design reference, or supersede ADR-0006 and migrate to contract-first on purpose.
+
+37. **[Critical]** Make audit integrity and audit transactions correct.
+    - Goal: the audit chain proves what it claims. `AuditService` hashes table, action, row and time, but leaves out actor, role, request ID, legal basis and client address. Several GDPR audit calls carry no old/new row identifier. A database writer can rewrite the whole chain and its head.
+    - Clarification: **[High]** read-access audits can be lost in production. Personal-data reads are `@Transactional(readOnly=true)` and call `AccessLogService.record()` inside that read-only transaction; test transactions mask this. This task precedes tasks 22, 27 and 28.
+    - How: define a canonical audit-event payload with the entity ID and all security-relevant metadata; define write-audit and read-audit transaction semantics and the behaviour when audit persistence fails; add a transaction-boundary integration test without an enclosing test transaction; add tests that detect metadata and chain tampering; document tamper evidence versus tamper resistance and consider external anchoring for production.
+
+38. **[High]** Make the `prod` profile fail-fast until a production target exists.
+    - Goal: no half-production profile. `application-prod.properties` has no production datasource and inherits H2 with a blank password, but `SECURITY.md` says to start production with `prod`.
+    - Clarification: affects tasks 6 and 8. Production work starts only after the production activation gate (task 46).
+    - How: make `prod` refuse to start without an explicit production datasource, or implement tasks 6 and 8 together as one epic.
+
+39. **[High]** Keep the Flyway migration history (withdraw task 5).
+    - Goal: persistent local and deployed databases keep migrating. Squashing V1-V8 invalidates applied Flyway checksums; H2 file mode is persistent, not disposable.
+    - Clarification: task 5 treats Git as migration history. Flyway migrations are runtime compatibility history.
+    - How: remove task 5, unless a deliberate one-time reset milestone with a documented database wipe is agreed.
+
+40. **[High]** Define the real dependency rules before ArchUnit.
+    - Goal: architecture tests enforce rules the code follows. Task 12's "no cross-feature imports" conflicts with legitimate dependencies in `GdprApiService` and `RegistryPersonApiService`, and `docs/ARCHITECTURE.md` does not declare that rule.
+    - Clarification: affects task 12.
+    - How: document allowed dependency directions in `docs/ARCHITECTURE.md`, then enforce cycles, controller/repository boundaries and infrastructure direction.
+
+41. **[High]** Design the PostgreSQL migration topology and invariant ownership.
+    - Goal: one owner per invariant. Task 6 adds RLS, triggers, exclusion constraints and partitioning while the application still enforces the same rules.
+    - Clarification: affects task 6. PostgreSQL tests stay an opt-in profile or job, not normal `verify` (ADR-0003, ADR-0008).
+    - How: define common versus PostgreSQL-only Flyway locations and an enforcement-ownership matrix (application versus database). Avoid duplicate auditing and conflicting enforcement.
+
+42. Define the time model.
+    - Goal: deterministic, testable time. The code calls `LocalDate.now()` and `LocalDateTime.now()` directly.
+    - How: inject a `Clock`; fix the legal/business timezone; use `Instant` or an offset-aware type for audit and security events and calendar dates for registry data; test month-end, leap-year, timezone and DSR deadline behaviour.
+
+43. Define the crypto-key lifecycle.
+    - Goal: national-ID encryption and HMAC keys have a full lifecycle, not only an environment variable.
+    - How: define creation, versioning, rotation, re-encryption, recovery and retirement.
+
+44. Define the rate-limiter trust boundary.
+    - Goal: task 2 stops distributed attacks against one account. A combined username-plus-IP counter does not.
+    - Clarification: rewrite of task 2's design.
+    - How: separate per-account and per-source limits; trusted reverse-proxy handling; single-instance versus clustered behaviour; generic responses with `Retry-After`; reset and unlock semantics; metrics and privacy-aware security logging.
+
+45. Define the session lifecycle.
+    - Goal: sessions end when they should.
+    - How: idle and absolute timeouts; invalidation after password or role changes; concurrent-session policy; clustered session ownership if clustering is activated.
+
+46. Add a production activation gate.
+    - Goal: production tasks start only with a named deployment target and owner, the threat model (task 21), data classification, a legal applicability review, and RPO/RTO and availability decisions.
+    - How: list the gate in this file and make tasks 6, 8, 22, 25-33 depend on it.
+
+47. Classify log and audit data.
+    - Goal: resolve the contradiction between "no PII in logs" and audit records that store usernames, person IDs and IP addresses.
+    - How: separate operational logs from controlled audit stores; specify minimisation, access control and retention for each.
+
+48. Correct stale and contradictory tasks, and split the list into lanes.
+    - Goal: the task list is executable in order and matches the code.
+    - Clarification: task 15 depends on task 16 but comes first. Tasks 10 and 11 belong with task 14's unit-test layer. Task 11 (fixed Slovak date format) conflicts with task 20 (locale-driven formatting). Task 20: `react-i18next` is already configured in `ui/src/common/i18n.ts`; the work is English, language switching and key parity. Task 4: only `health` is exposed, so an authenticated `/actuator/loggers` returns 404, not 200. Task 3 prescribes an implementation; Boot's structured logging needs a compatible encoder in the custom `logback-spring.xml`. Task 13 proposes PIT, which ADR-0010 rejected. Task 18: negative authorization belongs in MockMvc tests, not Playwright. Task 26 references task 30, which comes later. Task 32: `DataSubjectRequest` already has `receivedAt`/`dueAt`; the work is extension, state machine and overdue handling. Task 7: Spring Security 7 has no built-in TOTP; per-user secrets belong in an encrypted identity store, not a secret manager. Task 30: GDPR requires processor notification "without undue delay"; a 24-hour limit is contractual and must be labelled so.
+    - How: restructure into `Now`, `Product-scope decisions` and `Conditional production work` lanes, following the recommended order in [the review](docs/reviews/tasks_review_2026-07-28_094656.md).
+
 ## Task discovery rules
 
 Abstract rules for deriving new tasks from `docs/ARCHITECTURE.md`, the ADRs, and
