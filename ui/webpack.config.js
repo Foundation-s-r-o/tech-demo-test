@@ -31,6 +31,11 @@ module.exports = (env, argv) => {
         // watchOptions: {
         //     poll: 1000, // Check for changes every second
         // },
+        // react-datepicker loads its optional date-fns-tz peer with a dynamic require.
+        // The library falls back when the peer is absent, so this warning has no effect.
+        ignoreWarnings: [
+            { module: /node_modules[\\/]react-datepicker[\\/]/, message: /Critical dependency/ },
+        ],
         devServer: {
             port: 9002,
             historyApiFallback: { index: '/', disableDotRule: true },
