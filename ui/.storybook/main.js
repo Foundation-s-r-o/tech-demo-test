@@ -37,7 +37,7 @@ export default {
     staticDirs: ['../src/assets'],
 
     webpackFinal: async (config) => {
-        const envFileVars = dotenv.config({ path: __dirname + '/../../.env' }).parsed
+        const envFileVars = dotenv.config({ path: __dirname + '/../../.env', quiet: true }).parsed
         const apiServerUrl = process?.env?.APP_API_SERVER_URL || envFileVars?.APP_API_SERVER_URL || '/'
         // config.devServer = {
         //     ...config.devServer,

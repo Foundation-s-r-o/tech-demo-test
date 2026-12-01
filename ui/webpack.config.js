@@ -5,7 +5,7 @@ const webpack = require('webpack')
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin')
 
 module.exports = (env, argv) => {
-    const envFileVars = require('dotenv').config({ path: __dirname + '/../.env' }).parsed;
+    const envFileVars = require('dotenv').config({ path: __dirname + '/../.env', quiet: true }).parsed;
     const devMode = argv.mode === 'development'
     const defaultApiUrl = devMode ? 'http://localhost:8082' : '/'
 
