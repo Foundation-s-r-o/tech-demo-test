@@ -19,3 +19,12 @@ updates:
     # Wait before proposing a new release. Fresh packages can be malicious or unstable.
     cooldown:
       default-days: 7
+    groups:
+      # Babel packages share a peer on @babel/core. A single-package major bump cannot resolve.
+      babel:
+        patterns:
+          - "@babel/*"
+    ignore:
+      # @types/node follows the Node major in ui/package.json "engines", not the latest release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
