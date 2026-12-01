@@ -61,72 +61,8 @@ rm -rf "$tmp_gen"
 popd >/dev/null
 
 echo
-echo "### Running local security scans"
+echo "### Running security scans (Semgrep, Trivy, npm audit, FOSSA, SonarQube)"
 "$script_dir/scripts/security_scan.sh"
-
-echo
-echo "### Running SonarQube analysis"
-# Project-pinned host (see CLAUDE.md). Deliberately NOT read from $SONAR_HOST_URL —
-# that env var carries a bare IP without scheme/port, which curl can't use.
-sonar_host="http://10.16.35.113:9000"
-sonar_issue_filter='
-  def high_priority:
-    (.severity == "BLOCKER" or .severity == "CRITICAL")
-    or any(.impacts[]?; .severity == "BLOCKER" or .severity == "HIGH");
-  def active:
-    (.status // "OPEN") | IN("OPEN", "CONFIRMED", "REOPENED");
-  def issue_summary:
-    {
-      key,
-      rule,
-      severity,
-      impactSeverities: ([.impacts[]?.severity] | unique),
-      type,
-      component,
-      line,
-      message,
-      effort,
-      status
-    };
-  ([.issues[]? | select(high_priority and active) | issue_summary]) as $issues
-  | {total: ($issues | length), issues: $issues}
-'
-if ! command -v sonar-scanner >/dev/null; then
-  echo "WARNING: SKIPPED — sonar-scanner CLI not installed."
-elif [[ -z "${SONAR_TOKEN:-}" ]]; then
-  echo "WARNING: SKIPPED — SONAR_TOKEN is not set."
-elif ! curl -sf --max-time 5 "$sonar_host/api/system/status" >/dev/null; then
-  echo "WARNING: SKIPPED — SonarQube host $sonar_host is not reachable."
-elif ! curl -sf --max-time 5 -u "$SONAR_TOKEN:" "$sonar_host/api/authentication/validate" | grep -q '"valid":true'; then
-  echo "WARNING: SKIPPED — SONAR_TOKEN is not valid for $sonar_host (check you exported the token for THIS instance)."
-else
-  mkdir -p "$script_dir/docs"
-  for module in api ui; do
-    pushd "$script_dir/$module" >/dev/null
-    sonar-scanner -Dsonar.host.url="$sonar_host" -Dsonar.token="$SONAR_TOKEN"
-    popd >/dev/null
-  done
-  for key in tech-demo-api tech-demo-ui; do
-    curl -s -u "$SONAR_TOKEN:" "$sonar_host/api/issues/search?componentKeys=$key&ps=500&resolved=false" \
-      | jq "$sonar_issue_filter" > "$script_dir/docs/sonar-issues-$key.json"
-    curl -s -u "$SONAR_TOKEN:" "$sonar_host/api/measures/component?component=$key&metricKeys=bugs,vulnerabilities,security_hotspots,code_smells,coverage" \
-      | jq '.' > "$script_dir/docs/sonar-metrics-$key.json"
-  done
-fi
-
-echo
-echo "### Checking FOSSA CLI"
-if ! command -v fossa >/dev/null; then
-  echo "ERROR: FOSSA CLI not installed!"
-  echo "Please install FOSSA CLI: https://docs.fossa.com/docs/cli/"
-else
-  fossa analyze
-  # FOSSA is scan-only / non-blocking by decision (ADR-0008, SECURITY.md) — surface
-  # policy issues loudly but do not fail the health check on them.
-  if ! fossa test; then
-    echo "WARNING: fossa test reported policy issues — review the FOSSA dashboard (non-blocking)."
-  fi
-fi
 
 echo
 echo "### Project health check completed successfully."

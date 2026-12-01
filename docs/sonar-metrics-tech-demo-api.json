@@ -6,7 +6,7 @@
     "measures": [
       {
         "metric": "coverage",
-        "value": "83.0",
+        "value": "82.9",
         "bestValue": false
       },
       {
@@ -16,7 +16,7 @@
       },
       {
         "metric": "code_smells",
-        "value": "22",
+        "value": "24",
         "bestValue": false
       },
       {

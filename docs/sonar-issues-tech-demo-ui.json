@@ -1,47 +1,4 @@
 {
-  "total": 3,
-  "issues": [
-    {
-      "key": "752c5091-e90e-4319-b365-86ac7fdbaea5",
-      "rule": "javascript:S7761",
-      "severity": "MAJOR",
-      "impactSeverities": [
-        "HIGH"
-      ],
-      "type": "CODE_SMELL",
-      "component": "tech-demo-ui:src/index.html",
-      "line": 21,
-      "message": "Prefer `.dataset` over `setAttribute(…)`.",
-      "effort": "5min",
-      "status": "OPEN"
-    },
-    {
-      "key": "dafcb8fa-dfd9-4d3d-b4d5-4c8b42963958",
-      "rule": "typescript:S7724",
-      "severity": "MAJOR",
-      "impactSeverities": [
-        "HIGH"
-      ],
-      "type": "CODE_SMELL",
-      "component": "tech-demo-ui:src/common/api/transformers.ts",
-      "line": 30,
-      "message": "Specify the rules you want to disable.",
-      "effort": "5min",
-      "status": "OPEN"
-    },
-    {
-      "key": "5c35c4a3-5a10-4ef3-98c9-932d5913e637",
-      "rule": "typescript:S7724",
-      "severity": "MAJOR",
-      "impactSeverities": [
-        "HIGH"
-      ],
-      "type": "CODE_SMELL",
-      "component": "tech-demo-ui:src/common/util.ts",
-      "line": 4,
-      "message": "Specify the rules you want to disable.",
-      "effort": "5min",
-      "status": "OPEN"
-    }
-  ]
+  "total": 0,
+  "issues": []
 }

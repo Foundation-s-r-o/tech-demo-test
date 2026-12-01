@@ -80,8 +80,8 @@ documentation cleanup follows [`docs/DOCUMENTATION_HYGIENE.md`](docs/DOCUMENTATI
 - **Comprehensive health check / single harness entry point**: `./doctor` — UI build + lint,
   `mvnw clean verify` (incl. the JaCoCo coverage gate), Playwright smoke + Storybook smoke +
   **full E2E suite**, OpenAPI client-drift check, security scans (Semgrep/Trivy/npm audit),
-  SonarQube (skipped with a warning when `SONAR_TOKEN`/host is unavailable), and FOSSA (policy
-  gate advisory). Slow (starts both app servers for E2E); requires ports 8080/8082 free.
+  and the security gate `scripts/security_scan.sh` (Semgrep, Trivy, npm audit, FOSSA, SonarQube;
+  FOSSA and SonarQube are mandatory). Slow (starts both app servers for E2E); requires ports 8080/8082 free.
   Test-harness strategy: [`docs/ADR/0010`](docs/ADR/0010-test-harness-playwright-e2e.md).
 - **License scanning**: `fossa analyze`
 - **Security testing**: `fossa test`
@@ -136,38 +136,10 @@ cd ui && npx playwright test           # or: npm run playwright
 export DOCKER_CONFIG=$(mktemp -d)
 trivy fs . --scanners vuln --format table --output docs/trivy-report.txt
 
-# 5. SonarQube — static analysis. Host: 10.16.35.113:9000 (needs SONAR_TOKEN in env).
-# Use -Dsonar.token (not -Dsonar.login — removed in SonarQube 25+).
-cd api && sonar-scanner -Dsonar.host.url=http://10.16.35.113:9000/ -Dsonar.token=$SONAR_TOKEN
-cd ui  && sonar-scanner -Dsonar.host.url=http://10.16.35.113:9000/ -Dsonar.token=$SONAR_TOKEN
-# Pull compact issue reports + metrics into docs/ for review. Issue JSON keeps only
-# active legacy BLOCKER/CRITICAL issues or new impact-severity BLOCKER/HIGH issues.
-sonar_issue_filter='
-  def high_priority:
-    (.severity == "BLOCKER" or .severity == "CRITICAL")
-    or any(.impacts[]?; .severity == "BLOCKER" or .severity == "HIGH");
-  def active:
-    (.status // "OPEN") | IN("OPEN", "CONFIRMED", "REOPENED");
-  def issue_summary:
-    {
-      key,
-      rule,
-      severity,
-      impactSeverities: ([.impacts[]?.severity] | unique),
-      type,
-      component,
-      line,
-      message,
-      effort,
-      status
-    };
-  ([.issues[]? | select(high_priority and active) | issue_summary]) as $issues
-  | {total: ($issues | length), issues: $issues}
-'
-for key in tech-demo-api tech-demo-ui; do
-  curl -s -u "$SONAR_TOKEN:" "http://10.16.35.113:9000/api/issues/search?componentKeys=$key&ps=500&resolved=false" | jq "$sonar_issue_filter" > "docs/sonar-issues-$key.json"
-  curl -s -u "$SONAR_TOKEN:" "http://10.16.35.113:9000/api/measures/component?component=$key&metricKeys=bugs,vulnerabilities,security_hotspots,code_smells,coverage" | jq '.' > "docs/sonar-metrics-$key.json"
-done
+# 5. Security gate — Semgrep, Trivy, npm audit, FOSSA, SonarQube. Run after step 2 (Sonar
+#    needs api/target/classes and the JaCoCo report). Needs FOSSA_API_KEY, SONAR_TOKEN and the
+#    internal network for SonarQube. Writes docs/sonar-*.json. Gate rules are in the script.
+./scripts/security_scan.sh
 ```
 
 **Then read the outputs and act on them:**
@@ -324,8 +296,11 @@ Release regularly. One SemVer tag `vMAJOR.MINOR.PATCH` covers the whole product 
 ## Security scans
 
 Run `./scripts/security_scan.sh`. The script exports `SEMGREP_SEND_METRICS=off` and passes both
-`--metrics off` and `--no-trace` before invoking Semgrep. It also runs Trivy plus the npm audit
-gate. Do not run repository Semgrep checks through an unwrapped command that restores telemetry.
+`--metrics off` and `--no-trace` before invoking Semgrep. It also runs Trivy, the npm audit
+gate, FOSSA, and SonarQube. FOSSA and SonarQube are mandatory security checks: a missing CLI,
+`FOSSA_API_KEY`, `SONAR_TOKEN`, or SonarQube host fails the scan. They block on HIGH/CRITICAL
+vulnerabilities (FOSSA) and on any vulnerability (SonarQube); licence-policy findings, hotspots,
+and other high-priority issues are warnings for triage. Do not run repository Semgrep checks through an unwrapped command that restores telemetry.
 
 ## Security
 - No hardcoded credentials or secrets in code.

@@ -39,10 +39,10 @@ Chosen option: a **GitHub-native, layered gate**. Blocking vs advisory:
 | JaCoCo coverage (merged unit+IT) | `jacoco:check` on `verify` | **Yes** (≥ floor) |
 | CodeQL default setup | push/PR/weekly | reports |
 | Dependabot (Maven + npm) | weekly | opens PRs |
-| FOSSA (license + vuln) | GitHub Action on `main` | scan-only (non-blocking) |
+| FOSSA (license + vuln) | GitHub Action on `main`; `scripts/security_scan.sh` | Action scan-only; local gate blocks HIGH/CRITICAL vulns, licence policy advisory |
 | Trivy `fs` | on-demand / `security_scan.sh` | HIGH/CRITICAL kept at 0 |
 | Semgrep | `scripts/security_scan.sh` | metrics off; advisory |
-| SonarQube (internal) | on-demand | dashboard only |
+| SonarQube (internal) | `scripts/security_scan.sh` (mandatory) | blocks on vulnerabilities; hotspots and other issues advisory |
 
 Integration tests run on **in-memory H2 only — no Docker / Testcontainers**
 ([ADR-0003](0003-embedded-h2-postgres-later.md)); a container start during
@@ -59,8 +59,10 @@ unresolved.
 
 * Good — security is enforced continuously and automatically.
 * Good — clear separation of blocking vs advisory controls.
-* Bad — advisory-only items (Sonar, FOSSA) can regress silently; tracked as open
-  gaps in [`SECURITY.md`](../../SECURITY.md).
+* Bad — advisory items (FOSSA licence policy, Sonar hotspots and maintainability
+  issues) can regress silently; tracked as open gaps in [`SECURITY.md`](../../SECURITY.md).
+* Bad — the local security gate needs `FOSSA_API_KEY`, `SONAR_TOKEN` and the internal
+  network for SonarQube; it cannot run off-network.
 * Bad — Trivy's `--output` leaves a stale report if its DB pull fails (missing
   `docker-credential-desktop`); neutralise the Docker config first
   (`export DOCKER_CONFIG=$(mktemp -d)`), as `security_scan.sh` does.
