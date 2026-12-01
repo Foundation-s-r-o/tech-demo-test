@@ -95,8 +95,14 @@ class AuthControllerIT extends BaseIT {
 		MockHttpSession session = new MockHttpSession();
 		String originalSessionId = session.getId();
 
+		// The client presents the pre-login session ID, as a browser does with its cookie.
+		// Spring Security rotates the ID only for a requested session ID that is valid.
 		MvcResult result = mockMvc.perform(post("/api/auth/login")
 				.session(session)
+				.with(request -> {
+					request.setRequestedSessionId(originalSessionId);
+					return request;
+				})
 				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"username\":\"admin\",\"password\":\"admin\"}"))

@@ -49,8 +49,9 @@ public class CodelistService {
 		if (target == null) {
 			throw new EntityNotFoundException("Unknown codelist: " + name);
 		}
+		// The table and column names come only from the CODELISTS allowlist. User input selects a key.
 		String sql = "select distinct " + target[1] + " as code, name from " + target[0] + " order by name";
-		List<?> rows = entityManager.createNativeQuery(sql).getResultList();
+		List<?> rows = entityManager.createNativeQuery(sql).getResultList(); // nosemgrep
 		return rows.stream()
 				.map(row -> (Object[]) row)
 				.map(cols -> new CodelistItemDTO((String) cols[0], (String) cols[1]))

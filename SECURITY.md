@@ -176,7 +176,7 @@ a script would become a reusable privileged credential path without a defined de
 | Layer | Version | Notes |
 | ----- | ------- | ----- |
 | Java | **21 LTS** | Pinned in `api/.sdkmanrc`; Boot 4 also builds on 25 |
-| Spring Boot | **4.0.6** | Do not chase 4.1+ until pinned-stable |
+| Spring Boot | **4.0.x** | Exact patch in `api/pom.xml`. Do not chase 4.1+ until pinned-stable |
 | Spring Security | session login + BCrypt + CSRF | Local test user only under `local` / `it` |
 | Hibernate ORM | 7.x | naming strategy: `PhysicalNamingStrategyStandardImpl` (portable) |
 | Jackson | **3.x** (`tools.jackson`) | Boot 4 default |

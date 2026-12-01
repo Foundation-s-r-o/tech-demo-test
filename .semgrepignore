@@ -1,0 +1,9 @@
+# Keep the Semgrep defaults: everything git ignores (node_modules, build output, reports).
+:include .gitignore
+node_modules/
+target/
+# Flyway migrations are immutable: a changed file fails the checksum check.
+# V3 seeds a demo admin bcrypt hash. V4 removes that row in every environment.
+api/src/main/resources/db/migration/V3__seed_admin_user.sql
+# Prose docs. Rules for code and config give false positives on Markdown text.
+docs/**/*.md

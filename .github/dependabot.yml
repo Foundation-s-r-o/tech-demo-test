@@ -5,6 +5,9 @@ updates:
     directory: "/api"
     schedule:
       interval: "weekly"
+    # Wait before proposing a new release. Fresh packages can be malicious or unstable.
+    cooldown:
+      default-days: 7
     labels:
       - "java dependencies"
       - "backend"
@@ -13,3 +16,6 @@ updates:
     directory: "/ui"
     schedule:
       interval: "weekly"
+    # Wait before proposing a new release. Fresh packages can be malicious or unstable.
+    cooldown:
+      default-days: 7

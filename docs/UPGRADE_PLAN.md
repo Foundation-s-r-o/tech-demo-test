@@ -12,7 +12,7 @@ reference template with this baseline:
 | Area | Current state |
 | --- | --- |
 | Java | 21 LTS, pinned by `api/.sdkmanrc` |
-| Spring Boot | 4.0.6 |
+| Spring Boot | 4.0.x (exact patch: `api/pom.xml`) |
 | Database | embedded H2 file-mode for local development and H2 in-memory for tests |
 | Migrations | Flyway, portable SQL intent |
 | Authentication | Spring Security session login with CSRF and exact-origin CORS |
