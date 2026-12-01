@@ -2,3 +2,6 @@
 # requirements.txt is the pinned lockfile generated from this file. Trivy and Dependabot read the pins.
 # Regenerate: uv pip compile requirements.in -o requirements.txt --python-version 3.11
 requests>=2.33.0
+# Security minimums for transitive dependencies. Tools that resolve this file directly (FOSSA) must not pick older versions.
+urllib3>=2.7.0
+idna>=3.15

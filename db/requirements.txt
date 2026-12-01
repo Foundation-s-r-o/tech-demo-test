@@ -5,8 +5,12 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
     # via requests
 idna==3.20
-    # via requests
+    # via
+    #   -r requirements.in
+    #   requests
 requests==2.34.2
     # via -r requirements.in
 urllib3==2.8.0
-    # via requests
+    # via
+    #   -r requirements.in
+    #   requests
