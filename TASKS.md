@@ -9,13 +9,6 @@ renumbering the rest, and a new task always takes the next unused number.
 New tasks are derived by applying the discovery rules at the bottom of this file
 to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 
-Reference project: the production registry
-[Matrika/matrika-docs](https://ecu-fe.foundation.sk/git/Matrika/matrika-docs)
-(ADRs in `adr/`) is the operational model this template mimics. When a task
-needs an operational decision — RPO/RTO, log retention, release process,
-deletion policy — mirror the corresponding matrika ADR and record any
-intentional divergence in the task or a local ADR.
-
 2. Add login throttling.
    - Goal: protect login against account and source-address brute-force attempts before the template is exposed beyond local/demo use.
    - Clarification: this is a `SECURITY.md` known residual gap. Keep the control compatible with the current session-login model and document only the intended behavior.
@@ -169,22 +162,15 @@ intentional divergence in the task or a local ADR.
 25. Define availability targets and DR posture in an ADR.
     - Goal: written RTO/RPO assumptions that backup, HA, and deployment decisions can be
       reasoned against — currently nothing states how much downtime or data loss is acceptable.
-    - Clarification: mimic matrika ADR 0019 + 0013 — phase 1 is a single instance with no
-      failover site; RPO/RTO are defined per deployment (SLA), with the baseline that daily
-      backups + PITR on managed PostgreSQL give RPO in minutes; a failover/B-site variant is
-      documented but conditional on customer-defined RPO/RTO that backups cannot meet.
-    - How: write `docs/ADR/0013-availability-dr-posture.md` mirroring that structure: accepted
+    - Clarification: Phase 1 is a single instance with no failover site. RPO/RTO are defined per deployment (SLA), with the baseline that daily backups + PITR on managed PostgreSQL give RPO in minutes. A failover/B-site variant is documented but conditional on customer-defined RPO/RTO that backups cannot meet.
+    - How: write `docs/ADR/0013-availability-dr-posture.md` covering: accepted
       single-point-of-failure risk for the demo, RPO/RTO as deployment-time SLA parameters,
       "replication is not backup" noted, and the activation conditions for any HA upgrade.
 
 26. Add a backup and tested-restore procedure.
     - Goal: a defined, rehearsed path from "database lost" back to a running system — the dual
       of persistence that does not exist today.
-    - Clarification: mimic matrika ADR 0013: automated daily backups plus WAL/PITR once the
-      PostgreSQL profile (task 6) exists; backups are encrypted (they contain personal data),
-      stored in a second location, kept in the EU region; restore and rollback are tested
-      before any production use. For local H2 the answer is "disposable, recreated by Flyway" —
-      state that explicitly.
+    - Clarification: Automated daily backups plus WAL/PITR once the PostgreSQL profile (task 6) exists; backups are encrypted (they contain personal data), stored in a second location, kept in the EU region; restore and rollback are tested before any production use. For local H2 the answer is "disposable, recreated by Flyway" — state that explicitly.
     - How: document the procedure with the PostgreSQL-profile work in task 6 and add a
       restore rehearsal step (restore a backup into a fresh instance, run the audit-chain
       verification against it) to the operations runbook from task 30.
@@ -192,11 +178,7 @@ intentional divergence in the task or a local ADR.
 27. Adopt the three-category log retention model.
     - Goal: every log has a category, a retention period, and an enforced deletion — today
       retention is undefined for all logs.
-    - Clarification: mimic matrika ADR 0018: (1) audit records — who did what with data,
-      including reads/exports/prints — minimum 10 years, append-only in the database;
-      (2) security logs — logins, failures, permission changes, IPs — 2-3 years, separate
-      files/directories; (3) operational/error logs — 14-30 days, separate from security logs.
-      No personal data in readable form in any log file; anonymous IDs only. Extends task 3.
+    - Clarification: (1) audit records — who did what with data, including reads/exports/prints — minimum 10 years, append-only in the database; (2) security logs — logins, failures, permission changes, IPs — 2-3 years, separate files/directories; (3) operational/error logs — 14-30 days, separate from security logs. No personal data in readable form in any log file; anonymous IDs only. Extends task 3.
     - How: map existing surfaces onto the categories (`AUDIT.*` tables = category 1,
       `SECURITY_EVENT` = category 2, application logs = category 3), configure Logback
       rotation/retention per category, and record the model + final retention values in the
@@ -205,11 +187,7 @@ intentional divergence in the task or a local ADR.
 28. Plan audit-trail growth: partitioning and archival.
     - Goal: the append-only audit chain must survive years of production growth — read-access
       auditing especially grows fast, and nothing defines archival today.
-    - Clarification: mimic matrika ADR 0017, where time-based partitioning of the audit table
-      is part of the design, not a mitigation, and old partitions are archived per the
-      retention model (task 27). Divergence to record: this template keeps its SHA-256 hash
-      chain (matrika consciously rejected hash chaining as disproportionate at its scale) —
-      archival must therefore preserve chain verifiability across archived segments.
+    - Clarification: Time-based partitioning of the audit table is part of the design, not a mitigation, and old partitions are archived per the retention model (task 27). This template keeps its SHA-256 hash chain, so archival must preserve chain verifiability across archived segments.
     - How: design the partition/archive boundary so each archived segment carries the chain
       anchor needed to verify it independently; implement with the PostgreSQL profile (task 6)
       via `-- PG-delta:` partitioning; on H2 document the design only.
@@ -217,10 +195,7 @@ intentional divergence in the task or a local ADR.
 29. Define versioning, release, and rollback.
     - Goal: a repeatable release process with a rollback path — the repo currently cuts no
       versions and has no defined way back from a bad deploy.
-    - Clarification: mimic matrika ADR 0012: `main` always deployable, short feature branches
-      with PR review, conventional commits with scope, one semver tag for the whole product
-      (no per-component versions), release notes compiled from changelogs, and a rollback plan
-      for every production deployment (previous JAR + Flyway-compatible schema reversal).
+    - Clarification: `main` always deployable, short feature branches with PR review, conventional commits with scope, one semver tag for the whole product (no per-component versions), release notes compiled from changelogs, and a rollback plan for every production deployment (previous JAR + Flyway-compatible schema reversal).
     - How: adopt the branching/commit convention in CLAUDE.md, add a tagging + release-notes
       procedure, and define the Flyway forward-compatibility rule (new migrations must not
       break the previous app version) so rollback stays possible.
@@ -228,10 +203,7 @@ intentional divergence in the task or a local ADR.
 30. Write the operations runbook with incident response.
     - Goal: every action a human must perform in production has a written, rehearsable
       procedure; today none exist.
-    - Clarification: mimic matrika ADR 0010's incident protocol: on a personal-data breach the
-      processor notifies the controller without undue delay, at latest within 24 hours of
-      discovery; the controller notifies the supervisory authority within 72 hours; the
-      procedure is a written internal directive, plus an at-least-yearly access review.
+    - Clarification: On a personal-data breach the processor notifies the controller without undue delay, at latest within 24 hours of discovery; the controller notifies the supervisory authority within 72 hours; the procedure is a written internal directive, plus an at-least-yearly access review.
     - How: `docs/OPERATIONS.md` covering start/stop/upgrade, backup/restore (task 26), log and
       audit handling (tasks 27-28), lockout/security-event response, breach notification
       timeline with roles, and the periodic access-review checklist.
@@ -239,11 +211,7 @@ intentional divergence in the task or a local ADR.
 31. Define the data deletion and retention policy.
     - Goal: an explicit policy for what may be deleted, what must be retained, and how the
       GDPR erasure right interacts with statutory registry retention.
-    - Clarification: mimic matrika ADR 0010: locked/registered records are never physically
-      deleted (statutory retention and permanent historical value — Art. 17 does not apply
-      unconditionally); draft or erroneous records are soft-deleted (reversible, audited);
-      physical erasure happens only for an approved Art. 17 request in the scope the
-      controller/DPO defines; every deletion, soft or physical, is audited.
+    - Clarification: Locked/registered records are never physically deleted (statutory retention and permanent historical value — Art. 17 does not apply unconditionally); draft or erroneous records are soft-deleted (reversible, audited); physical erasure happens only for an approved Art. 17 request in the scope the controller/DPO defines; every deletion, soft or physical, is audited.
     - How: verify the current GDPR workflow and person aggregate against this policy, add the
       soft-delete state where missing, wire physical erasure to the DSR approval flow only,
       and record the policy in SECURITY.md.
@@ -260,9 +228,7 @@ intentional divergence in the task or a local ADR.
 33. Add user lifecycle management.
     - Goal: accounts can be provisioned, disabled, and reset in production — today users exist
       only as local-profile seeds, so provision/deprovision has no implementation at all.
-    - Clarification: mimic matrika's identity ADRs: password + email reset as the base flow,
-      strong second factor mandatory in production (aligns with task 7), all account and
-      permission changes audited, and roles granted per the authorization matrix.
+    - Clarification: Password + email reset as the base flow, strong second factor mandatory in production (aligns with task 7), all account and permission changes audited, and roles granted per the authorization matrix.
     - How: a SUPERVISOR-only admin surface (API + minimal UI) for create/disable/role-assign/
       force-reset, every change written to the audit trail, plus a documented periodic access
       review step in the runbook (task 30).
@@ -270,11 +236,7 @@ intentional divergence in the task or a local ADR.
 34. Adopt the no-prod-access and synthetic-data rule.
     - Goal: make explicit that development and testing never touch real personal data — the
       template ships the rule so forks inherit it.
-    - Clarification: mimic matrika ADR 0010: development and test run exclusively on synthetic
-      or anonymized data; real data lives only in customer-side UAT/PROD; exceptional
-      production access follows a documented procedure with MFA; logs and crash reports are
-      sanitized (record identifiers, never personal field content) before leaving the
-      environment.
+    - Clarification: Development and test run exclusively on synthetic or anonymized data; real data lives only in customer-side UAT/PROD; exceptional production access follows a documented procedure with MFA; logs and crash reports are sanitized (record identifiers, never personal field content) before leaving the environment.
     - How: add the rule to SECURITY.md, verify the seeded demo data is fully synthetic, and
       note the sanitization expectation in the logging note from task 3.
 
@@ -342,6 +304,121 @@ intentional divergence in the task or a local ADR.
     - Goal: the task list is executable in order and matches the code.
     - Clarification: task 15 depends on task 16 but comes first. Tasks 10 and 11 belong with task 14's unit-test layer. Task 11 (fixed Slovak date format) conflicts with task 20 (locale-driven formatting). Task 20: `react-i18next` is already configured in `ui/src/common/i18n.ts`; the work is English, language switching and key parity. Task 4: only `health` is exposed, so an authenticated `/actuator/loggers` returns 404, not 200. Task 3 prescribes an implementation; Boot's structured logging needs a compatible encoder in the custom `logback-spring.xml`. Task 13 proposes PIT, which ADR-0010 rejected. Task 18: negative authorization belongs in MockMvc tests, not Playwright. Task 26 references task 30, which comes later. Task 32: `DataSubjectRequest` already has `receivedAt`/`dueAt`; the work is extension, state machine and overdue handling. Task 7: Spring Security 7 has no built-in TOTP; per-user secrets belong in an encrypted identity store, not a secret manager. Task 30: GDPR requires processor notification "without undue delay"; a 24-hour limit is contractual and must be labelled so.
     - How: restructure into `Now`, `Product-scope decisions` and `Conditional production work` lanes, following the recommended order in [the review](docs/reviews/tasks_review_2026-07-28_094656.md).
+
+49. **[Critical] [Gated: task 46]** Add production secret management.
+    - Goal: no production secret (database password, national-ID keys, SMTP credentials) lives in an environment file, a repository, or infrastructure state.
+    - Clarification: `SECURITY.md` lists secret management as deferred, but no task owns it. Task 43 defines the key lifecycle; this task defines where secrets live and how the application reads them.
+    - How: one secret store per environment with RBAC, soft-delete and purge protection, reachable only over a private endpoint; the application reads it through a workload/managed identity, not a static credential; infrastructure code generates passwords as write-only values so they never reach state; yearly rotation plus immediate rotation on compromise, written into the runbook (task 30).
+
+50. **[Critical] [Gated: task 46]** Define the TLS boundary and edge protection.
+    - Goal: the application is reachable only over HTTPS through a protected edge.
+    - Clarification: `SECURITY.md` lists TLS termination as deferred with no task. The `prod` profile already sets the Secure cookie flag; nothing defines the proxy, HSTS, or the edge.
+    - How: TLS 1.2 minimum (1.3 preferred), HTTP-to-HTTPS redirect, HSTS for at least one year, `server.forward-headers-strategy` set for the trusted proxy (aligns with task 44), a WAF in prevention mode with a per-IP rate rule at the edge, and the application accepting traffic only from the edge. Add an integration test that asserts the security headers (HSTS, `X-Content-Type-Options`, CSP) under the `prod` profile.
+
+51. **[High]** Add an outbound email capability.
+    - Goal: the application can send transactional email. MFA one-time codes (task 7), account activation and password reset (tasks 33, 52), and notifications all depend on it; today there is no mail support.
+    - Clarification: keep the local loop Docker-free — use an in-process SMTP test server (for example GreenMail) in tests, not a container.
+    - How: `spring-boot-starter-mail` over SMTP 587 with STARTTLS, credentials from the secret store (task 49); asynchronous sending with retry; mail availability exposed as a metric, not as part of `/actuator/health`, so a mail outage does not mark the application down; SPF, DKIM and DMARC for every deployed sender domain.
+
+52. **[High]** Add email-token account flows and a password policy.
+    - Goal: users activate accounts and reset passwords themselves through secure, single-use links; passwords follow a written policy.
+    - Clarification: extends task 33 (admin-side lifecycle) and needs task 51. Token lifetimes to adopt as defaults: activation 72 hours, reset 30 minutes, one-time login code 10 minutes.
+    - How: store only a hash of each token, single use, invalidate all sessions on password change (task 45); generic responses that do not reveal whether an account exists; per-account and per-source limits from task 44; complexity and history rules; every account event to `AUDIT.SECURITY_EVENT`; Playwright tests for activation, reset and expired-token paths.
+
+53. **[High]** Add request correlation and structured logs.
+    - Goal: one request can be followed from the browser through every log line to the audit record.
+    - Clarification: `AuditLog` and `AccessLog` already have a `requestId` column, but no filter creates or propagates the ID, and logs are plain text. Task 3 verifies logging; this task implements the missing correlation.
+    - How: a servlet filter that accepts or creates a W3C `traceparent`, puts trace ID, span ID and client address in the MDC, returns `traceparent` on the response, and feeds the audit `requestId`; ECS JSON logs to stdout under `prod` (compatible encoder in `logback-spring.xml`); slow-query logging above 500 ms; the UI shows the trace ID in its error dialog so users can report it.
+
+54. **[High]** Add dynamic security testing to the gate.
+    - Goal: the running application is scanned for vulnerabilities, not only the source and dependencies.
+    - Clarification: the current gate is static only (Semgrep, Sonar, Trivy, FOSSA). Run DAST as an opt-in `doctor` step and a CI job, not inside `mvnw verify` (ADR-0008 keeps `verify` Docker-free).
+    - How: OWASP ZAP baseline scan against the E2E servers (advisory first, then fail on HIGH); an automated authorization-matrix sweep that calls every endpoint with every seeded role and compares the result with the `SECURITY.md` matrix; `testssl.sh` against a deployed environment once task 50 exists.
+
+55. **[High] [Gated: task 46]** Build a reference infrastructure-as-code deployment.
+    - Goal: a reproducible deployment that a fork can adopt, instead of a hand-built environment.
+    - Clarification: ADR-0007 rejects a supported deployment for the template. Write a superseding ADR for the chosen target before any code. Include: application runtime, managed PostgreSQL with private access only, private network and DNS, secret store (task 49), edge/WAF (task 50), backup vault (task 26), monitoring (task 57), and admin access through a bastion with just-in-time privileged roles and break-glass accounts.
+    - How: Terraform with remote state per environment; two-person review for `plan` and `apply` on production; `trivy config` on the IaC in the security gate; disaster recovery documented as a cold rebuild from IaC plus point-in-time restore.
+
+56. **[High] [Gated: task 46]** Produce a deployment package with deploy and rollback scripts.
+    - Goal: every release produces one verifiable artifact that is promoted unchanged through all environments.
+    - Clarification: extends task 29 (release and rollback process). The database is never rolled back; rollback means the previous package on a forward-compatible schema.
+    - How: a Maven profile that bundles the UI build into a single executable JAR; CI publishes the JAR, its SHA-256 checksum and release notes from a `CHANGELOG.md`; a deploy script verifies the checksum, deploys to a staging slot, waits for `/actuator/health`, then swaps; rollback swaps back or redeploys the previous package.
+
+57. **[High] [Gated: task 46]** Export metrics and define alerts.
+    - Goal: operators learn about outages and degradation from alerts, not from users.
+    - Clarification: only Actuator health and Micrometer exist (ADR-0009). Decide which Actuator endpoints are exposed in production and how they are protected (private network or authentication).
+    - How: export Micrometer metrics to the chosen monitoring backend; email alerts for health status, 5xx rate, p95 latency, CPU and memory, database CPU and storage, connection-pool saturation, backup failure, mail failure (task 51), and audit-chain validity (task 22). Record thresholds next to the SLOs from task 60.
+
+58. **[Medium]** Load frontend configuration at runtime.
+    - Goal: one UI build runs in every environment; the backend URL and similar settings change without a rebuild.
+    - How: a `config.js` loaded before the bundle sets a typed global config; the UI validates it at startup and fails fast with a clear message; the backend serves it when the UI is bundled into the JAR (task 56).
+
+59. **[Medium] [Gated: task 46]** Define the environment model and promotion rule.
+    - Goal: every environment has a written purpose, owner, data class and deployment path.
+    - Clarification: extends task 34 (synthetic data rule).
+    - How: document DEV, TEST, UAT and PROD: who deploys, which artifact (always the same package, task 56), synthetic data only outside PROD, MFA mandatory in every shared environment, and which environments CI deploys to automatically.
+
+60. **[Medium]** Define SLOs and add a load test.
+    - Goal: written performance and availability targets, and a repeatable test that checks them.
+    - Clarification: resolves task 24 — replace `performancetest/TechDemo.jmx` if the new test covers it. Load tests stay outside the normal gate.
+    - How: SLOs to start from: p95 below 1 s for normal operations, below 8 s for PDF generation, below 1 % 5xx. k6 scripts for baseline, acceptance and soak runs, including a concurrent-edit scenario; data volume from the generator in task 61; results stored under `docs/`.
+
+61. **[Medium]** Add a synthetic data generator.
+    - Goal: realistic, volume-scalable test data that is guaranteed not to be personal data.
+    - Clarification: needed by task 60 (load test) and task 34 (synthetic-data rule).
+    - How: a deterministic, seeded generator that produces persons and vital records for a configurable number of years; Slovak names with diacritics; valid-format but fictitious national IDs; usable against H2 and PostgreSQL.
+
+62. **[Medium]** Make person search diacritic-insensitive.
+    - Goal: searching "Stefan" finds "Štefan" and the reverse; Slovak users type without diacritics.
+    - Clarification: `PersonDetailRepository` matches with `upper(...) like` — case-insensitive only. The solution must stay ANSI-portable (ADR-0003).
+    - How: store a normalized search column computed in the application (`java.text.Normalizer`, strip marks, lower case) and query it; note `unaccent` or an ICU collation as a `-- PG-delta:` option for the PostgreSQL profile; tests with Slovak names.
+
+63. **[Medium]** Limit expensive endpoints.
+    - Goal: one user cannot exhaust the server by generating PDFs or exports.
+    - Clarification: task 44 covers login only.
+    - How: cap concurrent PDF generations, add a generation timeout and a per-user rate limit; return 429 with `Retry-After`; cover with an integration test.
+
+64. **[Medium]** Mask the national identifier by role.
+    - Goal: only roles that need the full national ID see it; others see a masked value.
+    - Clarification: the ID is encrypted at rest (`NationalIdCryptoService`), but every role allowed to read a person receives it in full.
+    - How: define which roles see the full value in the `SECURITY.md` matrix; mask in the API response, not only in the UI; audit every unmasked read; negative tests per role.
+
+65. **[Medium]** Automate the migration backward-compatibility check.
+    - Goal: a new migration that breaks the previous application version fails CI, so rollback (task 56) stays possible.
+    - Clarification: task 29 defines the forward-compatibility rule; this task enforces it (automation rule).
+    - How: a CI job that applies the new migrations, then starts the previous release tag against that schema and runs its smoke tests.
+
+66. **[Medium] [Gated: task 46]** Write the acceptance test procedure and plan a penetration test.
+    - Goal: a written, repeatable acceptance procedure with exit criteria, and an independent security test before production.
+    - How: list the release-blocking tests (office scoping, role permissions, record state rules, migration compatibility, GDPR workflows); define defect classes with fix deadlines and exit criteria (for example zero class A and B); a grey-box penetration test per OWASP WSTG on the pre-production environment, with findings mapped to defect classes.
+
+67. **[Low]** Test in more browsers and state the supported set.
+    - Goal: the supported browsers are written down and tested.
+    - Clarification: Playwright runs only Desktop Chrome, while `ui/package.json` browserslist still lists `firefox >= 58`.
+    - How: add Firefox and WebKit projects to the smoke suite (full E2E stays on Chrome); align browserslist with the documented support list; document minimum screen resolution.
+
+68. **[Low]** Add a data-import tool pattern.
+    - Goal: forks that replace a legacy system have a safe template for bulk import.
+    - How: a CLI module that writes only to a staging schema; dry-run by default; a guard against importing the same source batch twice; explicit character-encoding handling; a CSV result report; an anonymization mode that produces test copies. Transformation into the domain model stays in the application.
+
+69. **[Low]** Add frontend developer hygiene.
+    - Goal: style and i18n errors are caught before commit.
+    - How: a pre-commit hook (husky + lint-staged) running ESLint, Prettier and Stylelint on staged files; an ESLint rule that forbids hardcoded strings in JSX so all text goes through `t()` (supports task 20); axios retry with exponential backoff for idempotent GET requests only.
+
+70. **[Low]** Add report export formats with audit.
+    - Goal: users can export lists as CSV/XLSX as well as PDF, and every print and export is audited.
+    - How: a shared export service for CSV/XLSX, the same limits as task 63, and an access-log entry for every print and export.
+
+71. **[Low]** Add a periodic maintenance checklist.
+    - Goal: recurring operator checks are written down and dated, not remembered.
+    - Clarification: extends the runbook from task 30.
+    - How: monthly — metric trends, backup status, restore-test result (task 26), IaC drift (`terraform plan` shows no changes), certificate expiry, CVE review; half-yearly — privileged-access recertification; a record template for each run.
+
+72. **[Low]** Write the administrator and user guides.
+    - Goal: operators and end users of a fork have a starting point for their manuals.
+    - Clarification: task 30 covers operations; this covers the other two audiences.
+    - How: `docs/ADMIN_GUIDE.md` (accounts, roles, codelists, configuration, defect reporting) and a user-guide skeleton generated from the UI routes and error messages.
 
 ## Task discovery rules
 
