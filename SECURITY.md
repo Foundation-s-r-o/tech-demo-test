@@ -3,7 +3,7 @@
 ## About this repository
 
 `tech-demo-test` is the Foundation s.r.o. reference template for modern backend +
-frontend projects. It is a **rolling demo**, not a released product: there is one
+frontend projects. It is a **rolling demo** with regular SemVer releases: there is one
 supported branch (`main`), no LTS line, and parts of the stack are deliberately
 weakened so the inner loop stays fast (see "Demo-mode caveats" below).
 
@@ -45,8 +45,10 @@ Only the current `main` branch is supported.
 | `main` (latest) | yes |
 | Anything else (older commits, archived branches, forks) | no |
 
-This repo does not cut versioned releases. Downstream projects forked from this
-template are responsible for their own version policy and security posture.
+Releases are SemVer tags (`vX.Y.Z`) on `main`, with GitHub release notes; the release rule is in
+CLAUDE.md ("Releases"). Security fixes land on `main` and ship in the next patch release; older tags
+receive no backports. Downstream projects forked from this template are responsible for their own
+version policy and security posture.
 
 ## Security tooling in use
 
@@ -176,7 +178,7 @@ a script would become a reusable privileged credential path without a defined de
 | Layer | Version | Notes |
 | ----- | ------- | ----- |
 | Java | **21 LTS** | Pinned in `api/.sdkmanrc`; Boot 4 also builds on 25 |
-| Spring Boot | **4.0.x** | Exact patch in `api/pom.xml`. Do not chase 4.1+ until pinned-stable |
+| Spring Boot | **4.x** | Exact version in `api/pom.xml`. Minor upgrades are allowed after the full verification suite passes |
 | Spring Security | session login + BCrypt + CSRF | Local test user only under `local` / `it` |
 | Hibernate ORM | 7.x | naming strategy: `PhysicalNamingStrategyStandardImpl` (portable) |
 | Jackson | **3.x** (`tools.jackson`) | Boot 4 default |

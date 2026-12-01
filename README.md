@@ -1,7 +1,7 @@
 # tech-demo-test
 
 Foundation reference template for a small Spring Boot + React application. The
-repo is a rolling demo on `main`, not a released product.
+repo is a rolling demo on `main` with regular SemVer releases (see [GitHub releases](https://github.com/Foundation-s-r-o/tech-demo-test/releases)).
 
 The template keeps the local loop Docker-free while retaining the security,
 quality, and documentation habits expected in real projects.

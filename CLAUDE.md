@@ -285,6 +285,27 @@ notes in `.circleci/config.yml`:
 
 All workflows use least-privilege `permissions: contents: read`.
 
+## Releases
+
+Release regularly. One SemVer tag `vMAJOR.MINOR.PATCH` covers the whole product (API + UI). Version rules follow the company SOP [Versioning](https://ecu-fe.foundation.sk/git/Foundation/docs/src/branch/main/sops/Versioning.md). The full release and rollback process is TASKS.md task 29.
+
+**When Claude suggests a release.** At the end of a task, check `git log $(git describe --tags --abbrev=0)..origin/main`. Suggest a release in the "Needs me" block, with the proposed version and a one-line reason, when one of these is true:
+
+| Trigger | Bump (before 1.0.0) | Bump (from 1.0.0) |
+| --- | --- | --- |
+| Security fixes: CVE bumps, Semgrep/Sonar vulnerability fixes | PATCH, release soon | PATCH, release soon |
+| Dependency upgrade cycle, bug fixes | PATCH | PATCH |
+| Framework minor/major upgrade, a completed TASKS.md task, new feature | MINOR | MINOR |
+| Breaking change: REST/OpenAPI contract, DB schema without backward compatibility, removed config | MINOR | MAJOR |
+| No trigger, but unreleased commits on `main` older than 4 weeks | PATCH or MINOR | PATCH or MINOR |
+
+**Preconditions.** The full verification suite ("Big change" above) passed, and CircleCI is green on the release commit.
+
+**Procedure.** Claude makes a release only after Jozef approves the version. A tag push is outward-facing and permanent.
+
+1. Tag the verified commit on `main`: `git tag -a vX.Y.Z -m "vX.Y.Z"`, then `git push origin vX.Y.Z`.
+2. Create the GitHub release with notes from the commit range: `gh release create vX.Y.Z --generate-notes --verify-tag`. Edit the notes so that security fixes and breaking changes come first.
+
 ## Dependency / lockfile constraints
 
 1. **`ui/package-lock.json` must stay on `registry.npmjs.org/`.** No `tfs-app1:8080` URLs in
