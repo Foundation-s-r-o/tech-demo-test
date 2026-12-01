@@ -290,9 +290,8 @@ All workflows use least-privilege `permissions: contents: read`.
 1. **`ui/package-lock.json` must stay on `registry.npmjs.org/`.** No `tfs-app1:8080` URLs in
    `resolved` fields — they break Dependabot npm runs (it can't reach the internal feed). Sanity
    check: `grep -c 'tfs-app1' ui/package-lock.json` → must return `0`.
-2. **`--legacy-peer-deps` is required** at every npm install: `storybook-addon-react-router-v6`
-   pulls `react-inspector@6.0.2`, which lists React 16-18 in peers and conflicts with the React 19
-   tree.
+2. **`--legacy-peer-deps` is required** at every npm install: `eslint-plugin-react` 7.x lists
+   ESLint <= 9 in peers and conflicts with ESLint 10 (TASKS.md task 35 removes the flag).
 3. **Cross-platform `@parcel/watcher` lockfile gotcha.** `sass → @parcel/watcher` ships a
    different native binary per OS/arch. The lockfile must keep full entries for **all** platform
    variants so CircleCI's `npm ci` works on Linux; when regenerating the lockfile, verify with

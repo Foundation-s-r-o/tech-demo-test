@@ -278,6 +278,11 @@ intentional divergence in the task or a local ADR.
     - How: add the rule to SECURITY.md, verify the seeded demo data is fully synthetic, and
       note the sanitization expectation in the logging note from task 3.
 
+35. Return the UI toolchain to supported peer ranges.
+    - Goal: drop `--legacy-peer-deps` and move to TypeScript 7 once the lint and bundling tools support it.
+    - Clarification: `eslint-plugin-react` 7.x declares ESLint <= 9 and runs on ESLint 10 only with an explicit `settings.react.version`. TypeScript 7 has no classic compiler API, so `ts-loader` and `typescript-eslint` (TypeScript < 6.1) cannot use it. The source already compiles cleanly under `tsc` 7.
+    - How: watch for an ESLint 10 release of `eslint-plugin-react` (or move to `@eslint-react/eslint-plugin`) and a TypeScript 7 release of `typescript-eslint`. Then restore `"version": "detect"`, bump TypeScript, replace `ts-loader` if it still needs the classic API, and drop `--legacy-peer-deps` from CircleCI, `ui/scripts/build.sh`, and CLAUDE.md.
+
 ## Task discovery rules
 
 Abstract rules for deriving new tasks from `docs/ARCHITECTURE.md`, the ADRs, and
