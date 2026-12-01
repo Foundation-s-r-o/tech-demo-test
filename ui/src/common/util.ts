@@ -1,10 +1,10 @@
 import i18n from '@common/i18n'
 
 export function enumToSelectOptions(
-    enumType: any, // eslint-disable-line
+    enumType: object,
     translate: (param: string) => string
 ): Array<{ value: string; label: string }> {
-    return Object.keys(enumType as object).map((val) => {
+    return Object.keys(enumType).map((val) => {
         return {
             value: val,
             label: translate(`form.option.${val}`),

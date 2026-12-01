@@ -27,7 +27,6 @@ export const transformArrayOfT1ToArrayOfT2 = <T1, T2>(
     })
     return output
 }
-/*eslint-disable */
 export const transformRequest = <Request extends Record<string, unknown>>(
     entityToTransform: Request,
     customTransformFn: ((entityToTransform: Request) => Request) | null = null
@@ -38,14 +37,14 @@ export const transformRequest = <Request extends Record<string, unknown>>(
         // Remove values: null, undefined, ''
         processedEntity = _.reduce(
             processedEntity,
-            (acc: any, value: unknown, key: string) => { // Cast acc to any temporarily
+            (acc: Record<string, unknown>, value: unknown, key: string) => {
                 if (value !== null && value !== undefined && value !== '') {
                     acc[key] = value
                 }
                 return acc
             },
             {}
-        );
+        ) as Request
         // transform Date properties to format YYYY-MM-DD
         processedEntity = _.mapValues(processedEntity, (value: unknown) => {
             if (value instanceof Date) {
@@ -58,4 +57,3 @@ export const transformRequest = <Request extends Record<string, unknown>>(
     })(entityToTransform)
     return requestEntity as Request
 }
-/*eslint-enable */
