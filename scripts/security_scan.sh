@@ -43,6 +43,21 @@ semgrep scan \
   --config p/owasp-top-ten \
   "$project_root"
 
+# Trivy checks only exact "==" pins in requirements files. It skips ranges such as ">=".
+# Fail on an unpinned Python requirement, so that no dependency escapes the vulnerability scan.
+unpinned="$(git -C "$project_root" ls-files -- '*requirements*.txt' \
+  | while read -r req; do
+      grep -vE '^[[:space:]]*(#|$)' "$project_root/$req" \
+        | grep -vE '^[A-Za-z0-9._-]+(\[[^]]*\])?==[^[:space:]]+' \
+        | sed "s|^|$req: |" || true
+    done)"
+if [ -n "$unpinned" ]; then
+  echo "ERROR: unpinned Python requirements (Trivy cannot scan them):"
+  echo "$unpinned"
+  echo "Compile a pinned lockfile, for example: uv pip compile requirements.in -o requirements.txt"
+  exit 1
+fi
+
 trivy fs \
   --scanners vuln,secret,misconfig \
   --severity HIGH,CRITICAL \

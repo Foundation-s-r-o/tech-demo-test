@@ -1,0 +1,4 @@
+# Direct dependencies of import_codelists.py.
+# requirements.txt is the pinned lockfile generated from this file. Trivy and Dependabot read the pins.
+# Regenerate: uv pip compile requirements.in -o requirements.txt --python-version 3.11
+requests>=2.33.0
