@@ -1,10 +1,17 @@
-const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin')
-const webpack = require('webpack')
-const dotenv = require('dotenv')
+import { createRequire } from 'node:module'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import TsconfigPathsPlugin from 'tsconfig-paths-webpack-plugin'
+import webpack from 'webpack'
+import dotenv from 'dotenv'
 
-module.exports = {
+// Storybook 10 loads main.js as an ES module. require and __dirname are not defined there.
+const require = createRequire(import.meta.url)
+const __dirname = dirname(fileURLToPath(import.meta.url))
+
+export default {
     typescript: {
-        // Babel-based docgen (Storybook 9 default). The TS-compiler variant
+        // Babel-based docgen (Storybook default). The TS-compiler variant
         // (react-docgen-typescript) instantiates a ts.Program from tsconfig and
         // crashes on baseUrl-less `paths` (TS6 modernization); react-docgen parses
         // per-file via babel and avoids tsconfig path resolution entirely.
@@ -18,7 +25,6 @@ module.exports = {
 
     addons: [
         '@storybook/addon-links',
-        'storybook-addon-react-router-v6',
         'storybook-react-i18next',
         '@storybook/addon-docs'
     ],

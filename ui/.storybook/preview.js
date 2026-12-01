@@ -1,4 +1,5 @@
-import { withRouter } from 'storybook-addon-react-router-v6'
+import { createElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import '../src/assets/sass/main.scss'
 import ContextProviders from '../src/components/shared/ContextProviders'
@@ -34,6 +35,9 @@ export const globalTypes = {
         },
     },
 }
+
+// Components use router hooks (useNavigate, Link). Each story renders inside an in-memory router.
+const withRouter = (Story) => createElement(MemoryRouter, null, Story())
 
 const withTheme = (Story, context) => {
     document.documentElement.dataset.bsTheme = context.globals.theme || 'light'
