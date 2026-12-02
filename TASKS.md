@@ -95,25 +95,16 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - How: Vitest + Testing Library, `npm test` wired into `doctor` and CI beside lint. Start
       with the code touched by tasks 10 and 11 so those fixes land with tests.
 
-15. Gate the declared contract against the implementation.
-    - Goal: stop `db/openapi.yaml` (the declared contract source) from drifting silently from
-      the running API.
-    - Clarification: current checks cover live-spec vs committed `ui/api-docs.json` and
-      spec vs generated client — but nothing compares `db/openapi.yaml` itself to what
-      springdoc emits. The "source of truth" is currently unverified.
-    - How: add an `oasdiff` (breaking-changes mode) step to `doctor` diffing `db/openapi.yaml`
-      against the live `/v3/api-docs` during the E2E phase; report additive drift as advisory,
-      breaking drift as failure. Accepted cuts from task 16 get an ignore list with reasons.
 
 16. Review accepted OpenAPI cuts.
-    - Goal: decide which `db/openapi.yaml` accepted cuts should remain intentional scope limits and which should become implemented API/UI behavior.
+    - Goal: decide which accepted cuts in the design reference `db/openapi.yaml` should remain intentional scope limits and which should become implemented API/UI behavior.
     - Clarification: cover dissolution amendments, DSR status governance and Art. 12 extension handling, audit-event paging, representative portal access, and codelist-backed office/municipality inputs.
-    - How: triage each documented cut in `db/openapi.yaml` as "intentional scope limit" (leave, note it) or "to implement". For the latter, add the operation to the contract, regenerate the client (`npm run generate-openapi-services`), implement controller + UI, and cover with Playwright. Cross-check against items 17-18 so contract, client, and tests move together.
+    - How: triage each documented cut in `db/openapi.yaml` as "intentional scope limit" (leave, note it) or "to implement". For the latter, implement the controller, refresh `ui/api-docs.json`, regenerate the client (`npm run generate-openapi-services`), implement the UI, and cover with Playwright. Cross-check against items 17-18 so contract, client, and tests move together.
 
 17. Ensure the UI uses the published API surface and tests cover those features.
     - Goal: close the gap between the published OpenAPI contract, generated UI client, implemented UI features, and Playwright coverage.
-    - Clarification: the contract source in this repo is `db/openapi.yaml`; `ui/api-docs.json` and `ui/src/api/generated/` are generated/derived artifacts. Cover missing API-backed user workflows, not every low-level endpoint mechanically.
-    - How: regenerate the typed client from the contract with `npm run generate-openapi-services` (openapi-generator, typescript-axios) and route all UI calls through it (no hand-rolled axios). Map each contract `x-required-roles` workflow to a Playwright spec; `test_openapi.spec.ts` already gates live-spec-vs-committed drift.
+    - Clarification: the contract is the springdoc output, committed as `ui/api-docs.json` ([ADR-0006](docs/ADR/0006-rest-openapi-generated-client.md)); `ui/src/api/generated/` is derived from it. `db/openapi.yaml` is a design reference only. Cover missing API-backed user workflows, not every low-level endpoint mechanically.
+    - How: regenerate the typed client from the contract with `npm run generate-openapi-services` (openapi-generator, typescript-axios) and route all UI calls through it (no hand-rolled axios). Map each `x-required-roles` workflow from the design reference to a Playwright spec; `test_openapi.spec.ts` already gates live-spec-vs-committed drift.
 
 18. Ensure every role has at least two Playwright tests.
     - Goal: prove the six demo roles have meaningful positive and negative coverage.
@@ -123,7 +114,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 19. Add a periodic API/UI coverage check.
     - Goal: prevent the UI, generated OpenAPI client, and Playwright coverage from drifting after the initial gap is closed.
     - Clarification: add this only after items 17 and 18 are complete. The periodic check should report what is missing; it should not force noisy, endpoint-by-endpoint coverage that adds no product value.
-    - How: add a small Node script that parses `db/openapi.yaml` operations and diffs them against the generated client methods and the Playwright-covered operations, reporting gaps only (advisory, non-failing). Wire it into `doctor` beside the existing OpenAPI drift step. Do this after 17 and 18.
+    - How: add a small Node script that parses the `ui/api-docs.json` operations and diffs them against the generated client methods and the Playwright-covered operations, reporting gaps only (advisory, non-failing). Wire it into `doctor` beside the existing OpenAPI drift step. Do this after 17 and 18.
 
 20. Support English and Slovak UI locales.
     - Goal: full EN/SK localization with translations that cannot silently drift apart.
@@ -245,9 +236,10 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: `eslint-plugin-react` 7.x declares ESLint <= 9 and runs on ESLint 10 only with an explicit `settings.react.version`. TypeScript 7 has no classic compiler API, so `ts-loader` and `typescript-eslint` (TypeScript < 6.1) cannot use it. The source already compiles cleanly under `tsc` 7.
     - How: watch for an ESLint 10 release of `eslint-plugin-react` (or move to `@eslint-react/eslint-plugin`) and a TypeScript 7 release of `typescript-eslint`. Then restore `"version": "detect"`, bump TypeScript, replace `ts-loader` if it still needs the classic API, and drop `--legacy-peer-deps` from CircleCI, `ui/scripts/build.sh`, and CLAUDE.md.
 
-36. **[Critical]** Resolve the OpenAPI source of truth.
+36. **[Critical]** **[Done]** Resolve the OpenAPI source of truth.
     - Goal: one API contract. TASKS.md declares `db/openapi.yaml`, while [ADR-0006](docs/ADR/0006-rest-openapi-generated-client.md), `docs/ARCHITECTURE.md`, `ui/package.json` and the tests use the springdoc spec in `ui/api-docs.json`.
     - Clarification: affects task 15. Do not build task 15's dual-contract gate.
+    - Result: code-first kept. ADR-0006 states that the springdoc output (`ui/api-docs.json`) is the only contract; `db/openapi.yaml`, `db/DESIGN.md` §10 and `docs/ARCHITECTURE.md` call it a design reference; task 15 is withdrawn and tasks 16, 17 and 19 point at `ui/api-docs.json`.
     - How: keep the accepted code-first model and demote `db/openapi.yaml` to a design reference, or supersede ADR-0006 and migrate to contract-first on purpose.
 
 37. **[Critical]** Make audit integrity and audit transactions correct.
@@ -302,7 +294,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 
 48. Correct stale and contradictory tasks, and split the list into lanes.
     - Goal: the task list is executable in order and matches the code.
-    - Clarification: task 15 depends on task 16 but comes first. Tasks 10 and 11 belong with task 14's unit-test layer. Task 11 (fixed Slovak date format) conflicts with task 20 (locale-driven formatting). Task 20: `react-i18next` is already configured in `ui/src/common/i18n.ts`; the work is English, language switching and key parity. Task 4: only `health` is exposed, so an authenticated `/actuator/loggers` returns 404, not 200. Task 3 prescribes an implementation; Boot's structured logging needs a compatible encoder in the custom `logback-spring.xml`. Task 13 proposes PIT, which ADR-0010 rejected. Task 18: negative authorization belongs in MockMvc tests, not Playwright. Task 26 references task 30, which comes later. Task 32: `DataSubjectRequest` already has `receivedAt`/`dueAt`; the work is extension, state machine and overdue handling. Task 7: Spring Security 7 has no built-in TOTP; per-user secrets belong in an encrypted identity store, not a secret manager. Task 30: GDPR requires processor notification "without undue delay"; a 24-hour limit is contractual and must be labelled so.
+    - Clarification: Tasks 10 and 11 belong with task 14's unit-test layer. Task 11 (fixed Slovak date format) conflicts with task 20 (locale-driven formatting). Task 20: `react-i18next` is already configured in `ui/src/common/i18n.ts`; the work is English, language switching and key parity. Task 4: only `health` is exposed, so an authenticated `/actuator/loggers` returns 404, not 200. Task 3 prescribes an implementation; Boot's structured logging needs a compatible encoder in the custom `logback-spring.xml`. Task 13 proposes PIT, which ADR-0010 rejected. Task 18: negative authorization belongs in MockMvc tests, not Playwright. Task 26 references task 30, which comes later. Task 32: `DataSubjectRequest` already has `receivedAt`/`dueAt`; the work is extension, state machine and overdue handling. Task 7: Spring Security 7 has no built-in TOTP; per-user secrets belong in an encrypted identity store, not a secret manager. Task 30: GDPR requires processor notification "without undue delay"; a 24-hour limit is contractual and must be labelled so.
     - How: restructure into `Now`, `Product-scope decisions` and `Conditional production work` lanes, following the recommended order in [the review](docs/reviews/tasks_review_2026-07-28_094656.md).
 
 49. **[Critical] [Gated: task 46]** Add production secret management.

@@ -11,7 +11,7 @@ Target: **PostgreSQL 14+** (pgcrypto, btree_gist). Files:
 | [`test_schema.sql`](test_schema.sql) | 11 smoke tests (T1–T11), all verified against PostgreSQL 14.19 |
 | [`import_codelists.py`](import_codelists.py) | One-time import of official MetaIS codelists → `seed_codelists.sql` |
 | [`seed_codelists.sql`](seed_codelists.sql) | Generated seed with 6 187 official codelist items (idempotent) |
-| [`openapi.yaml`](openapi.yaml) | Application-layer API contract (OpenAPI 3.0.3, validated) |
+| [`openapi.yaml`](openapi.yaml) | Design reference for the application-layer API (OpenAPI 3.0.3, validated); the implemented contract is the springdoc output ([ADR-0006](../docs/ADR/0006-rest-openapi-generated-client.md)) |
 
 ## 1. Scope and key decisions
 
@@ -330,9 +330,9 @@ candidates for later phases (none blocks the current schema):
 (one office-bound, one central), 2 agency read-only accounts (Sociálna
 poisťovňa, ÚPSVaR), 1 DPO, 1 security auditor.
 
-## 10. API layer (contract)
+## 10. API layer (design reference)
 
-[`openapi.yaml`](openapi.yaml) specifies the application layer over the schema
+[`openapi.yaml`](openapi.yaml) is the design reference for the application layer over the schema. The implemented contract is the springdoc output of the API ([ADR-0006](../docs/ADR/0006-rest-openapi-generated-client.md)). The reference
 (OpenAPI 3.0.3, passes `openapi-spec-validator`). Design rules carried over
 from the DB design:
 

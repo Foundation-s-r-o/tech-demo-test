@@ -36,6 +36,12 @@ Rules:
 * **Generated code is not hand-edited.** The shared Axios instance
   (`common/axiosClient.ts` — credentialed, CSRF header, date/empty-param
   handling) is injected via `api/api.ts`.
+* **The springdoc output is the only API contract.** `ui/api-docs.json` is its
+  committed snapshot; the E2E contract test and the client drift check compare
+  against it. [`db/openapi.yaml`](../../db/openapi.yaml) is a design reference
+  from the schema port ([ADR-0011](0011-civil-registry-schema-port.md)): it
+  records the target design and the accepted cuts. No code, client or gate is
+  generated from it, and no gate compares it with the implementation.
 * Authentication against the API is by **session cookie**
   ([ADR-0004](0004-spring-security-session-auth.md)), not a browser-held token.
 

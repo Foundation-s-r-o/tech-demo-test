@@ -400,6 +400,7 @@ controller changes:
   `codelist`)
 - The frontend's typed client is generated from this spec
   (`npm run generate-openapi-services`, [ADR-0006](./ADR/0006-rest-openapi-generated-client.md))
+- [`db/openapi.yaml`](../db/openapi.yaml) is a design reference, not the contract
 
 Architecturally, the surface is the session lifecycle root `/api/auth/*` (CSRF,
 login, current-user, logout) plus the registry feature roots — `/api/persons/*`

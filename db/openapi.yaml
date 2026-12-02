@@ -1,5 +1,9 @@
 # =============================================================================
-# Civil Registry API — OpenAPI 3.0.3 contract (specification only)
+# Civil Registry API — OpenAPI 3.0.3 design reference (specification only)
+#
+# DESIGN REFERENCE, NOT THE IMPLEMENTED CONTRACT. The implemented contract is
+# the springdoc output of the API (/v3/api-docs, snapshot in ui/api-docs.json),
+# see docs/ADR/0006. No code or gate is generated from this file.
 #
 # Application layer over schema.sql. Design rules mirrored from the DB design:
 #   * roles: clerk / supervisor / agency / dpo / security_auditor
