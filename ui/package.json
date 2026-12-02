@@ -120,6 +120,7 @@
     "http-server": "^14.1.1",
     "mini-css-extract-plugin": "^2.9.2",
     "npm-check-updates": "^22.2.9",
+    "pdfjs-dist": "^6.5.438",
     "playwright": "^1.61.1",
     "postcss": "^8.5.15",
     "postcss-loader": "^8.1.1",

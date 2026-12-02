@@ -86,7 +86,7 @@ Run each check at the stage where it pays off. CI (S3) repeats the local checks 
 | Stage | When | Run |
 | --- | --- | --- |
 | S1 Commit | every commit | UI changed: `cd ui && npm run lint`. Backend changed: `cd api && ./mvnw checkstyle:check test`. UI shell, routing, `index.html` or webpack changed: `npm run smoke`. Stories or `.storybook/` changed: `npm run smoke:storybook`. Controller or DTO changed: refresh the OpenAPI contract (see E2E conventions) and run `scripts/check_openapi_drift.sh`. |
-| S2 Before push, risky change | > 50 net lines (`git diff --stat` total); auth (`ui/src/common/auth/*`, backend `auth/`); API (`ui/src/api/*`, `ui/src/common/axiosClient.ts`, controllers, DTOs); routing; forms; backend `infrastructure/`; dependency files | S1 checks, `cd api && ./mvnw clean verify`, and the full E2E suite `cd ui && npx playwright test`. Dependency files changed: `scripts/security_scan.sh pins trivy npm-audit fossa`. More than 50 lines or security-relevant code: `scripts/security_scan.sh semgrep sonar` (after `verify`). |
+| S2 Before push, risky change | > 50 net lines (`git diff --stat` total); auth (`ui/src/common/auth/*`, backend `auth/`); API (`ui/src/api/*`, `ui/src/common/axiosClient.ts`, controllers, DTOs); routing; forms; backend `infrastructure/`; dependency files; PDF output (see "PDF output") | S1 checks, `cd api && ./mvnw clean verify`, and the full E2E suite `cd ui && npx playwright test`. Dependency files changed: `scripts/security_scan.sh pins trivy npm-audit fossa`. More than 50 lines or security-relevant code: `scripts/security_scan.sh semgrep sonar` (after `verify`). |
 | S3 Push | automatic | CircleCI: npm audit, lint, build, `mvn verify`, OpenAPI client drift, app and Storybook smoke, full E2E. GitHub Actions: `security.yml` (Semgrep, Python pins, Trivy), FOSSA scan, CodeQL; GitGuardian on PRs. Check the CI result at the end of the task. |
 | S4 Weekly | Monday | `security.yml` schedule (adds npm audit). Local launchd job `scripts/weekly_security_scan.sh` runs every step, including FOSSA and SonarQube (install with `scripts/install_weekly_scan.sh`). |
 | S5 Release | before every tag | `./doctor` (all checks above) and green S3 on the release commit. |
@@ -151,6 +151,16 @@ disk or via the HTML reports. The `*.log` files, `test-results/`, and report dir
   `npm run generate-openapi-services`, and commit both. `test_openapi.spec.ts` (E2E) and the
   doctor drift step fail otherwise. springdoc emits OpenAPI 3.0 (`springdoc.api-docs.version`)
   because the pinned generator CLI 6.0.1 cannot parse 3.1 — bump both together.
+
+### PDF output
+
+Every change that can alter a generated PDF needs a before/after comparison. Triggers: OpenPDF version, `RegistryPersonPdfService` or other PDF code, fonts, the JDK version, and a Spring Boot major. `ui/tests/test_pdf_extract.spec.ts` downloads the person extract and compares its text layout (page size, positions, font sizes, text) with the golden file `ui/tests/golden/person-extract.layout.txt`.
+
+1. Before the change, run `cd ui && npx playwright test test_pdf_extract` on the unchanged code. Copy `ui/test-results/e2e/test_pdf_extract-*/person-extract.pdf` to a scratch location as `before.pdf`.
+2. Make the change and run the test again. A pass means the layout is unchanged.
+3. On a failure, run `node scripts/compare-pdfs.mjs <before.pdf> <new person-extract.pdf>` in `ui/`, and open both PDFs to check them visually.
+4. Only for an intended difference: update the golden with `UPDATE_PDF_GOLDEN=1 npx playwright test test_pdf_extract`, commit it with the change, and name the difference in the commit message.
+5. Report the comparison result (identical, or the differences) in the task summary.
 
 ## Code Style Guidelines
 

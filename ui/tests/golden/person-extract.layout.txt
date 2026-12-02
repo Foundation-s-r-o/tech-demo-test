@@ -1,0 +1,10 @@
+pages: 1
+page 1: 595x842
+  36,782 size=16 "Vypis z registra fyzickych osob"
+  36,746 size=12 "Identifikator: P-<uid>"
+  36,728 size=12 "Meno: Test"
+  36,710 size=12 "Priezvisko: Pdfova"
+  36,692 size=12 "Pohlavie: M"
+  36,674 size=12 "Datum narodenia: 1990-01-01"
+  36,656 size=12 "Statna prislusnost: 703"
+  36,638 size=12 "Zomrely: nie"
