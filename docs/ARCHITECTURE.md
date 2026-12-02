@@ -520,6 +520,7 @@ load-bearing decision in this document is backed by an ADR:
 | [0010](./ADR/0010-test-harness-playwright-e2e.md) | Layered test harness; `./doctor` as entry point | [Quality & Security Gate](#quality--security-gate) |
 | [0011](./ADR/0011-civil-registry-schema-port.md) | Civil-registry schema port with app-layer enforcement | [System Overview](#system-overview), [Backend](#backend) |
 | [0012](./ADR/0012-rfc7807-error-contract.md) | RFC 7807 API error contract | [Infrastructure](#infrastructure-infrastructure) |
+| [0013](./ADR/0013-postgresql-migration-topology.md) | PostgreSQL migration topology, invariant ownership | [Deferred Production Path](#deferred-production-path) |
 
 When you make a decision worth defending later (a stack pin, a security
 relaxation, a deferred phase), record it here rather than only in a commit

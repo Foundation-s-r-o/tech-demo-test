@@ -28,7 +28,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 6. Add a PostgreSQL production profile.
    - Goal: provide a real production database path while preserving the fast embedded-H2 local loop.
    - Clarification: source comments currently mark this as deferred. This remains production-hardening work until the repo has a supported deployment target.
-   - How: keep datasource + Hibernate dialect profile-driven (never hardcode a dialect). Add `application-prod.properties` with a PostgreSQL `DataSource` (HikariCP is the Boot default pool) and let Hibernate auto-detect the dialect. Keep Flyway migrations ANSI-portable and reintroduce the PG-only controls (RLS, triggers, GiST exclusion) via the `-- PG-delta:` markers. Test with a Testcontainers PostgreSQL profile in a dedicated `verify` path so the default local loop stays Docker-free.
+   - How: keep datasource + Hibernate dialect profile-driven (never hardcode a dialect). Add `application-prod.properties` with a PostgreSQL `DataSource` (HikariCP is the Boot default pool) and let Hibernate auto-detect the dialect. Follow [ADR-0013](docs/ADR/0013-postgresql-migration-topology.md): common migrations stay ANSI-portable in `db/migration`, PostgreSQL-only controls go to `db/migration-postgresql` with the owner the ADR assigns, and database violations of reject-only rules map to 409. Test with a Testcontainers PostgreSQL Maven profile and a separate CI job, so the default local loop stays Docker-free.
 
 7. Add MFA or stronger identity.
    - Goal: replace the demo-grade DB-backed login posture with production-grade account protection before real users rely on the service.
@@ -259,10 +259,11 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: affects task 12.
     - How: document allowed dependency directions in `docs/ARCHITECTURE.md`, then enforce cycles, controller/repository boundaries and infrastructure direction.
 
-41. **[High]** Design the PostgreSQL migration topology and invariant ownership.
+41. **[High]** **[Done]** Design the PostgreSQL migration topology and invariant ownership.
     - Goal: one owner per invariant. Task 6 adds RLS, triggers, exclusion constraints and partitioning while the application still enforces the same rules.
     - Clarification: affects task 6. PostgreSQL tests stay an opt-in profile or job, not normal `verify` (ADR-0003, ADR-0008).
     - How: define common versus PostgreSQL-only Flyway locations and an enforcement-ownership matrix (application versus database). Avoid duplicate auditing and conflicting enforcement.
+    - Result: [ADR-0013](docs/ADR/0013-postgresql-migration-topology.md) defines the two Flyway locations and the ownership matrix; `db/DESIGN.md` §12.2 and task 6 point at it.
 
 42. Define the time model.
     - Goal: deterministic, testable time. The code calls `LocalDate.now()` and `LocalDateTime.now()` directly.

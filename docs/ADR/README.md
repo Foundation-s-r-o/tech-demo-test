@@ -40,6 +40,7 @@ General information about architecture decision records is available at
 | [0010](0010-test-harness-playwright-e2e.md) | Layered test harness with Playwright E2E and `./doctor` as the single entry point | Accepted |
 | [0011](0011-civil-registry-schema-port.md) | Port the civil-registry design into the app as its single schema (app-layer enforcement) | Accepted |
 | [0012](0012-rfc7807-error-contract.md) | RFC 7807 problem+json as the API error contract | Accepted |
+| [0013](0013-postgresql-migration-topology.md) | PostgreSQL migration topology and one owner per invariant | Accepted |
 
 ## Context
 

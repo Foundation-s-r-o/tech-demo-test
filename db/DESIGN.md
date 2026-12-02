@@ -411,7 +411,7 @@ migrations, the integration tests, and the importer output). `DESIGN.md`, `opena
 
 The H2 build enforces the above in the application only — a non-application database client bypasses
 scoping and tamper-evidence. When moving to PostgreSQL, restore the in-database controls so security
-holds regardless of client:
+holds regardless of client. [ADR-0013](../docs/ADR/0013-postgresql-migration-topology.md) decides the Flyway location of each item and which layer owns it; it overrides the list below where they differ (no audit trigger, no generated `due_at`, portable types kept, row-level security as a later step):
 
 1. **Row-level security + roles/grants** — recreate the 7 group roles, `ENABLE ROW LEVEL SECURITY`,
    and the clerk/supervisor/agency/DPO/auditor/citizen policies (§5); have the pool `SET ROLE` per
