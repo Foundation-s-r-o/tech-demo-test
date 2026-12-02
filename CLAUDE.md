@@ -236,6 +236,8 @@ Release regularly. One SemVer tag `vMAJOR.MINOR.PATCH` covers the whole product 
 | Breaking change: REST/OpenAPI contract, DB schema without backward compatibility, removed config | MINOR | MAJOR |
 | No trigger, but unreleased commits on `main` older than 4 weeks | PATCH or MINOR | PATCH or MINOR |
 
+**Release points in a TASKS.md batch.** When a batch works through prioritised tasks, release twice: once after the last **[Critical]** task of the batch is done, and once after the last **[High]** task. Each release follows the table above (usually MINOR) and needs S5 and Jozef's approval of the version like any other.
+
 **Preconditions.** Stage S5 in "Verifying Code Changes" passed.
 
 **Procedure.** Claude makes a release only after Jozef approves the version. A tag push is outward-facing and permanent.
