@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
+import sk.foundation.techdemo.infrastructure.web.TraceContextFilter;
+
 /**
  * Records read access to personal data (GDPR Art. 15 "who saw my data") into AUDIT.ACCESS_LOG,
  * with purpose, legal basis, accessed fields (CSV), and request correlation.
@@ -34,7 +36,7 @@ public class AccessLogService {
 		entry.setPurpose(purpose);
 		entry.setLegalBasis(legalBasis);
 		entry.setFields(fields);
-		entry.setRequestId(requestId);
+		entry.setRequestId(requestId != null ? requestId : TraceContextFilter.currentTraceId());
 		accessLogRepository.save(entry);
 	}
 

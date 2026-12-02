@@ -16,6 +16,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import lombok.RequiredArgsConstructor;
 
 import sk.foundation.techdemo.infrastructure.web.ClientAddress;
+import sk.foundation.techdemo.infrastructure.web.TraceContextFilter;
 
 /**
  * Tamper-evident row-change audit log with a SHA-256 hash chain — the application-layer
@@ -59,7 +60,7 @@ public class AuditService {
 		entry.setActor(event.actor());
 		entry.setDbRole(event.dbRole());
 		entry.setClientAddr(ClientAddress.current());
-		entry.setRequestId(event.requestId());
+		entry.setRequestId(event.requestId() != null ? event.requestId() : TraceContextFilter.currentTraceId());
 		entry.setLegalBasis(event.legalBasis());
 		entry.setAction(event.action().name());
 		entry.setSchemaName(event.schemaName());

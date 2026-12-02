@@ -34,7 +34,8 @@
             "requiredField": "Povinné pole",
             "chooseOneOption": "Zvoľte aspoň jeden parameter",
             "noResults": "Žiadne dáta",
-            "oneOfRequired": "Prosím, vyplňte jedno z nasledovných polí: {{requiredFields}}"
+            "oneOfRequired": "Prosím, vyplňte jedno z nasledovných polí: {{requiredFields}}",
+            "traceId": "Kód chyby pre podporu"
         },
         "table": {
             "noResults": "Žiadne výsledky",

@@ -4,6 +4,7 @@ import { Modal } from 'react-bootstrap'
 import { Trans, useTranslation } from 'react-i18next'
 import FndtModal from '../../modals/Modal'
 import { FndtButton } from '../buttons/FndtButton'
+import { lastTraceId } from '../../../common/traceId'
 
 type ErrorModalProps = {
     onClose?: () => void
@@ -16,6 +17,7 @@ export default function ErrorModal({
 }: ErrorModalProps) {
     const { t } = useTranslation()
     const [show, setShow] = useState(true)
+    const [traceId] = useState(lastTraceId)
 
     const handleClose = () => {
         if (isFunction(onClose)) {
@@ -38,6 +40,11 @@ export default function ErrorModal({
                 <div id="error_dialog_msg">
                     <Trans i18nKey={text} />
                 </div>
+                {traceId && (
+                    <div id="error_dialog_trace" className="small text-muted pt-3">
+                        {t('common.error.traceId')}: <code>{traceId}</code>
+                    </div>
+                )}
             </Modal.Body>
             <Modal.Footer>
                 <FndtButton

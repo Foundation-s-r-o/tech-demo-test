@@ -22,6 +22,8 @@ test.describe('On login page', () => {
         const header_error_message = page.locator('.modal-body')
         await expect(header_error_message).toBeVisible()
         await expect(header_error_message).toContainText(error_message)
+        // the dialog shows the trace ID of the failed call (TraceContextFilter, CORS-exposed)
+        await expect(page.locator('#error_dialog_trace')).toHaveText(/[0-9a-f]{32}/)
 
         // close error message
         await page.locator('#error_dialog_close').click()

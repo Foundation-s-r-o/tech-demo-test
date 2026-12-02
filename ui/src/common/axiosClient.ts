@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig  } from 'axios'
 import _ from 'lodash'
 import QueryString from 'qs'
+import { rememberFailedTraceId, traceIdFromHeader } from './traceId'
 
 export const API_SERVER_URL = process.env.APP_API_SERVER_URL
 
@@ -56,5 +57,15 @@ axiosClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     /*eslint-enable */
     return config
 })
+
+axiosClient.interceptors.response.use(
+    response => response,
+    (error: unknown) => {
+        if (axios.isAxiosError(error)) {
+            rememberFailedTraceId(traceIdFromHeader(error.response?.headers?.['traceparent'] as string | undefined))
+        }
+        return Promise.reject(error)
+    }
+)
 
 export default axiosClient

@@ -304,7 +304,8 @@ their exact fields are part of the [OpenAPI contract](#http-surface).
   Bouncy Castle; dev keys under `local`/`it`, see [`SECURITY.md`](../SECURITY.md)).
 - `web/` — `WebConfiguration` (SPA history fallback resource handler; CORS is
   *not* here — see above).
-- `logging/` — `LoggingConfiguration` + `logback-spring.xml`.
+- `web/TraceContextFilter` — W3C Trace Context: accepts or creates `traceparent`, puts `traceId`, `spanId` and `clientAddr` in the MDC, returns `traceparent` (CORS-exposed, so the SPA error dialog shows the trace ID). Audit and access-log entries use the trace ID as request ID when the caller sends no `X-Request-Id`.
+- `logging/` — `LoggingConfiguration` + `logback-spring.xml`: text logs with the trace ID locally, ECS JSON on stdout under `prod`; Hibernate logs statements slower than 500 ms (`org.hibernate.SQL_SLOW`).
 - `mail/` — `MailService`: asynchronous SMTP sending with retry and exponential backoff on a private two-thread pool; the counter `mail.messages` (outcome `sent`, `failed`, `disabled`) is the availability signal, and mail is not part of `/actuator/health`. Mail is off until `SPRING_MAIL_HOST` is set. Tests use the in-process GreenMail SMTP server.
 
 ### Dependency rules

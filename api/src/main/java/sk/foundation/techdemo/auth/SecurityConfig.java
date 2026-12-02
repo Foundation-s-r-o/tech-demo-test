@@ -111,7 +111,9 @@ public class SecurityConfig {
 		config.setAllowedOrigins(allowedOrigins);
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "Cache-Control", "Pragma", "Expires",
-				"X-Access-Purpose", "X-Request-Id"));
+				"X-Access-Purpose", "X-Request-Id", "traceparent"));
+		// The SPA reads the trace ID of a failed call and shows it in the error dialog.
+		config.setExposedHeaders(List.of("traceparent"));
 		config.setAllowCredentials(true);
 		config.setMaxAge(3600L);
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
