@@ -3,6 +3,7 @@ package sk.foundation.techdemo.gdpr.api;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
 import sk.foundation.techdemo.auditlog.AuditEvent;
+import sk.foundation.techdemo.auditlog.LegalBasis;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auditlog.api.AccessLogEntryDTO;
 import sk.foundation.techdemo.auth.CurrentUser;
@@ -133,7 +135,7 @@ public class GdprApiService {
 	public Long createDisclosure(DisclosureCreateRequestDTO dto, String requestId) {
 		Long id = recordDisclosure(dto.personUid(), dto.recipient(), dto.recipientType(), dto.legalBasis(),
 				dto.disclosedFields(), null);
-		audit(T_DISCLOSURE, AuditAction.INSERT, id, requestId);
+		audit(T_DISCLOSURE, AuditAction.INSERT, id, requestId, dto.legalBasis());
 		return id;
 	}
 
@@ -150,7 +152,7 @@ public class GdprApiService {
 		// getComposite records the single Art. 15 access-log entry for this export; the slice
 		// assemblers below deliberately do not log again. accessLog(uid) is read afterwards so the
 		// export honestly includes the read it just created.
-		PersonCompositeResponseDTO person = personApiService.getComposite(uid, "art15-export", requestId);
+		PersonCompositeResponseDTO person = personApiService.getCompositeForDataSubject(uid, "art15-export", requestId);
 		ExportResponseDTO export = new ExportResponseDTO(uid, person,
 				personApiService.detailHistoryForExport(uid),
 				personApiService.addressHistoryForExport(uid),
@@ -161,8 +163,9 @@ public class GdprApiService {
 				listConsent(uid),
 				listDisclosure(uid),
 				accessLog(uid));
-		Long disclosureId = recordDisclosure(uid, "data subject", DATA_SUBJECT, "art15", "full-export", null);
-		audit(T_DISCLOSURE, AuditAction.INSERT, disclosureId, requestId);
+		Long disclosureId = recordDisclosure(uid, "data subject", DATA_SUBJECT, LegalBasis.DATA_SUBJECT_ACCESS,
+				"full-export", null);
+		audit(T_DISCLOSURE, AuditAction.INSERT, disclosureId, requestId, LegalBasis.DATA_SUBJECT_ACCESS);
 		return export;
 	}
 
@@ -189,10 +192,16 @@ public class GdprApiService {
 		return disclosureRepository.save(disclosure).getDisclosureId();
 	}
 
+	/** DSR and consent bookkeeping are GDPR duties of the controller (Art. 6(1)(c)). */
 	private void audit(String table, AuditAction action, Long entityId, String requestId) {
-		auditService.record(AuditEvent.of(SCHEMA, table, action, String.valueOf(entityId))
+		audit(table, action, entityId, requestId, LegalBasis.LEGAL_OBLIGATION);
+	}
+
+	private void audit(String table, AuditAction action, Long entityId, String requestId, String legalBasis) {
+		auditService.record(AuditEvent.of(SCHEMA, table, action, Objects.toString(entityId, null))
 				.actor(CurrentUser.username(), CurrentUser.role())
 				.requestId(requestId)
+				.legalBasis(legalBasis)
 				.build());
 	}
 

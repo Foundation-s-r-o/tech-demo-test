@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
 import sk.foundation.techdemo.auditlog.AuditEvent;
+import sk.foundation.techdemo.auditlog.LegalBasis;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auditlog.api.AccessLogEntryDTO;
 import sk.foundation.techdemo.auth.CurrentUser;
@@ -208,7 +209,7 @@ public class RegistryPersonApiService {
 			correctionTarget.setSupersededBy(id);
 			religionRepository.save(correctionTarget);
 		}
-		audit(T_RELIGION, AuditAction.INSERT, "personReligionId", String.valueOf(id), requestId);
+		audit(T_RELIGION, AuditAction.INSERT, "personReligionId", String.valueOf(id), requestId, dto.legalBasis());
 		return id;
 	}
 
@@ -216,6 +217,10 @@ public class RegistryPersonApiService {
 
 	@Transactional(readOnly = true)
 	public PersonCompositeResponseDTO getComposite(String uid, String purpose, String requestId) {
+		return composite(uid, purpose, requestId, LegalBasis.LEGAL_OBLIGATION);
+	}
+
+	private PersonCompositeResponseDTO composite(String uid, String purpose, String requestId, String legalBasis) {
 		ensureExists(uid);
 		LocalDate today = LocalDate.now();
 		DetailResponseDTO detail = currentDetail(uid, today).map(RegistryPersonApiService::toDetailDto).orElse(null);
@@ -224,7 +229,7 @@ public class RegistryPersonApiService {
 				.map(this::toAddressDto)
 				.toList();
 		boolean deceased = deathRecordRepository.existsByPersonUidAndSupersededAtIsNull(uid);
-		logAccess(uid, purpose, "detail,address", requestId);
+		logAccess(uid, purpose, "detail,address", requestId, legalBasis);
 		return new PersonCompositeResponseDTO(uid, deceased, detail, addresses);
 	}
 
@@ -295,7 +300,7 @@ public class RegistryPersonApiService {
 				.findFirst()
 				.map(this::toAddressDto)
 				.orElse(null);
-		logAccess(uid, purpose, "agency-minimal", requestId);
+		logAccess(uid, purpose, "agency-minimal", requestId, LegalBasis.PUBLIC_TASK);
 		return new AgencyPersonDTO(uid, detail.getGivenNames(), detail.getFamilyName(),
 				detail.getDateOfBirth(), detail.getSex(), detail.getExistenceStatusCode(), permanent);
 	}
@@ -330,7 +335,13 @@ public class RegistryPersonApiService {
 	/** Own composite view for the authenticated, portal-eligible citizen. */
 	@Transactional(readOnly = true)
 	public PersonCompositeResponseDTO getMe(String purpose, String requestId) {
-		return getComposite(ownEligibleUid(), purpose, requestId);
+		return composite(ownEligibleUid(), purpose, requestId, LegalBasis.DATA_SUBJECT_ACCESS);
+	}
+
+	/** Composite view for an Art. 15 export: logged with the data subject's right of access. */
+	@Transactional(readOnly = true)
+	public PersonCompositeResponseDTO getCompositeForDataSubject(String uid, String purpose, String requestId) {
+		return composite(uid, purpose, requestId, LegalBasis.DATA_SUBJECT_ACCESS);
 	}
 
 	/** Own read-access log (GDPR Art. 15) for the authenticated citizen. */
@@ -528,14 +539,24 @@ public class RegistryPersonApiService {
 	}
 
 	private void logAccess(String uid, String purpose, String fields, String requestId) {
-		accessLogService.record(CurrentUser.username(), uid, purpose, null, fields, requestId);
+		logAccess(uid, purpose, fields, requestId, LegalBasis.LEGAL_OBLIGATION);
+	}
+
+	private void logAccess(String uid, String purpose, String fields, String requestId, String legalBasis) {
+		accessLogService.record(CurrentUser.username(), uid, purpose, legalBasis, fields, requestId);
 	}
 
 	private void audit(String table, AuditAction action, String idKey, String entityId, String requestId) {
+		audit(table, action, idKey, entityId, requestId, LegalBasis.LEGAL_OBLIGATION);
+	}
+
+	private void audit(String table, AuditAction action, String idKey, String entityId, String requestId,
+			String legalBasis) {
 		auditService.record(AuditEvent.of(SCHEMA, table, action, entityId)
 				.newRow(json(idKey, entityId))
 				.actor(CurrentUser.username(), CurrentUser.role())
 				.requestId(requestId)
+				.legalBasis(legalBasis)
 				.build());
 	}
 

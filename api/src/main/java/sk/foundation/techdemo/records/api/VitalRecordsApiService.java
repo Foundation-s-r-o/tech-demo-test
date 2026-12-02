@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
 import sk.foundation.techdemo.auditlog.AuditEvent;
+import sk.foundation.techdemo.auditlog.LegalBasis;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auth.CurrentUser;
 import sk.foundation.techdemo.auth.Role;
@@ -238,7 +239,8 @@ public class VitalRecordsApiService {
 		assertOfficeAllowed(death.getOfficeCode());
 		DeathMedical medical = deathMedicalRepository.findById(deathRecordId)
 				.orElseThrow(() -> notFound("Death medical", deathRecordId));
-		logAccess(death.getPersonUid(), purpose, requestId);
+		logAccess(death.getPersonUid(), purpose, requestId, "death-medical",
+				LegalBasis.SPECIAL_CATEGORY_PUBLIC_INTEREST);
 		return new MedicalResponseDTO(medical.getDeathRecordId(), medical.getCauseOfDeathIcd10(),
 				medical.getAutopsyPerformed(), medical.getCertifiedBy(), medical.getRecordedAt());
 	}
@@ -299,14 +301,21 @@ public class VitalRecordsApiService {
 	}
 
 	private void logAccess(String personUid, String purpose, String requestId) {
-		accessLogService.record(CurrentUser.username(), personUid, purpose, null, "vital-record", requestId);
+		logAccess(personUid, purpose, requestId, "vital-record", LegalBasis.LEGAL_OBLIGATION);
+	}
+
+	private void logAccess(String personUid, String purpose, String requestId, String fields, String legalBasis) {
+		accessLogService.record(CurrentUser.username(), personUid, purpose, legalBasis, fields, requestId);
 	}
 
 	private void audit(String table, AuditAction action, String idKey, String entityId, String requestId) {
+		String legalBasis = T_MEDICAL.equals(table)
+				? LegalBasis.SPECIAL_CATEGORY_PUBLIC_INTEREST : LegalBasis.LEGAL_OBLIGATION;
 		auditService.record(AuditEvent.of(SCHEMA, table, action, entityId)
 				.newRow(json(idKey, entityId))
 				.actor(CurrentUser.username(), CurrentUser.role())
 				.requestId(requestId)
+				.legalBasis(legalBasis)
 				.build());
 	}
 

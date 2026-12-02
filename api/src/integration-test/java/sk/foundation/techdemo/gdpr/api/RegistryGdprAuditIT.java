@@ -22,6 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import sk.foundation.techdemo.BaseIT;
 import sk.foundation.techdemo.auditlog.AccessLogRepository;
+import sk.foundation.techdemo.auditlog.AuditLogRepository;
+import sk.foundation.techdemo.auditlog.LegalBasis;
 import sk.foundation.techdemo.registry.Person;
 import sk.foundation.techdemo.registry.PersonDetail;
 import sk.foundation.techdemo.registry.PersonDetailRepository;
@@ -52,6 +54,8 @@ class RegistryGdprAuditIT extends BaseIT {
 	private PersonUidService personUidService;
 	@Autowired
 	private AccessLogRepository accessLogRepository;
+	@Autowired
+	private AuditLogRepository auditLogRepository;
 	@Autowired
 	private ObjectMapper objectMapper;
 
@@ -115,6 +119,33 @@ class RegistryGdprAuditIT extends BaseIT {
 		// the religion row backed by the withdrawn consent is no longer current
 		org.junit.jupiter.api.Assertions.assertTrue(
 				religionRepository.findByConsentIdAndSupersededAtIsNull(consentId).isEmpty());
+	}
+
+	@Test
+	@WithUserDetails("dpo")
+	void auditAndAccessEntriesCarryTheLegalBasis() throws Exception {
+		// given
+		String uid = persistPerson();
+		Long dsrId = createDsr(uid);
+
+		// when: a staff read and an Art. 15 export of the same person
+		mockMvc.perform(get("/api/persons/{uid}", uid).header("X-Access-Purpose", "oversight")
+				.accept(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
+		mockMvc.perform(get("/api/gdpr/persons/{uid}/export", uid).accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk());
+
+		// then: the DSR audit entry and both read entries carry their legal basis
+		org.junit.jupiter.api.Assertions.assertEquals(LegalBasis.LEGAL_OBLIGATION,
+				auditLogRepository.findAllByOrderByAuditIdAsc().stream()
+						.filter(e -> String.valueOf(dsrId).equals(e.getEntityId()))
+						.findFirst().orElseThrow().getLegalBasis());
+		var reads = accessLogRepository.findByPersonUidOrderByAccessedAtDesc(uid);
+		org.junit.jupiter.api.Assertions.assertTrue(reads.stream()
+				.anyMatch(a -> "oversight".equals(a.getPurpose())
+						&& LegalBasis.LEGAL_OBLIGATION.equals(a.getLegalBasis())));
+		org.junit.jupiter.api.Assertions.assertTrue(reads.stream()
+				.anyMatch(a -> "art15-export".equals(a.getPurpose())
+						&& LegalBasis.DATA_SUBJECT_ACCESS.equals(a.getLegalBasis())));
 	}
 
 	@Test
