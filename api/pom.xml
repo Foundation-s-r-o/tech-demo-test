@@ -119,13 +119,6 @@
 			<version>1.87</version>
 		</dependency>
 		
-		<!-- Fix for CVE-2023-3635 in okio -->
-		<dependency>
-			<groupId>com.squareup.okio</groupId>
-			<artifactId>okio-jvm</artifactId>
-			<version>3.17.0</version>
-		</dependency>
-		
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
@@ -213,7 +206,7 @@
 					<dependency>
 						<groupId>com.puppycrawl.tools</groupId>
 						<artifactId>checkstyle</artifactId>
-						<version>14.4.0</version>
+						<version>14.5.0</version>
 					</dependency>
 				</dependencies>
 			</plugin>
@@ -279,7 +272,7 @@
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.15</version>
+				<version>0.8.16</version>
 				<executions>
 					<execution>
 						<goals>
