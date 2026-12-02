@@ -17,6 +17,12 @@ locals {
     APP_ALLOWED_ORIGINS                 = "https://${local.public_host}"
     JAVA_OPTS                           = "-XX:MaxRAMPercentage=75"
     WEBSITES_CONTAINER_START_TIME_LIMIT = "300"
+    SPRING_MAIL_HOST                    = var.smtp_host
+    APP_MAIL_FROM                       = var.mail_from
+    # Passwordless PostgreSQL with the managed identity; the PostgreSQL profile (TASKS.md task 6)
+    # adds the Azure identity JDBC plugin. Until then the prod profile refuses to start.
+    APP_DATASOURCE_URL      = "jdbc:postgresql://${azurerm_postgresql_flexible_server.main.fqdn}:5432/registry?sslmode=verify-full"
+    APP_DATASOURCE_USERNAME = "app-${local.name}"
   }
   public_host = var.public_hostname != "" ? var.public_hostname : "${local.name}.example.invalid"
 }
@@ -52,7 +58,7 @@ resource "azurerm_linux_web_app" "main" {
     }
   }
 
-  app_settings = local.app_settings
+  app_settings = merge(local.app_settings, local.secret_app_settings)
 
   logs {
     detailed_error_messages = false
@@ -97,6 +103,6 @@ resource "azurerm_linux_web_app_slot" "staging" {
     }
   }
 
-  app_settings = local.app_settings
+  app_settings = merge(local.app_settings, local.secret_app_settings)
   tags         = local.tags
 }

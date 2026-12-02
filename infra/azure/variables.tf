@@ -112,3 +112,26 @@ variable "postgres_entra_admin_name" {
   description = "Display name of that Entra ID group."
   type        = string
 }
+
+variable "secrets_officer_object_id" {
+  description = "Object ID of the Entra ID group that may set Key Vault secrets (eligible through PIM)."
+  type        = string
+}
+
+variable "smtp_host" {
+  description = "SMTP submission host for outbound mail (port 587, STARTTLS); empty disables mail."
+  type        = string
+  default     = ""
+}
+
+variable "mail_from" {
+  description = "Sender address of outbound mail; its domain needs SPF, DKIM and DMARC."
+  type        = string
+  default     = ""
+}
+
+variable "key_vault_admin_ip_ranges" {
+  description = "Temporary public IP ranges (CIDR) for an operator who sets secrets; keep empty outside that window."
+  type        = list(string)
+  default     = []
+}

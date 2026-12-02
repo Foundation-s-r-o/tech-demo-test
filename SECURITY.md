@@ -235,7 +235,7 @@ deferred for this demo/template until a deployment target exists.
 | --- | --- |
 | MFA / stronger identity | Add Spring Security MFA or an external IdP before real users rely on the service. |
 | PostgreSQL | Add a production database profile and restore database-native controls that H2 cannot enforce ([ADR-0013](docs/ADR/0013-postgresql-migration-topology.md)). Until then the `prod` profile fails at startup. |
-| Secret management | Supply production keys and credentials from a vault, cloud KMS, or deployment-owned secret manager. |
+| Secret management | Reference implementation: Key Vault per environment with managed-identity access ([`infra/azure/README.md`](infra/azure/README.md), "Secrets"). Not applied yet. |
 | TLS termination | Run only behind a defined HTTPS boundary; the `prod` profile already marks the session cookie Secure. |
 | Full observability | Add OTel/Prometheus/Loki/Grafana only when those assets are supported runtime, not local demo weight. |
 | Coverage ratchet | Raise `jacoco.line-coverage.minimum` toward the Sonar target as the business surface grows. |

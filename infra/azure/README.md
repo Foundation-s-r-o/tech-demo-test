@@ -22,6 +22,19 @@ Create a storage account for the state by hand, with blob versioning, soft delet
 4. Person B reviews the code and the plan, and approves the pull request. For `prod`, person B is never the author.
 5. After the merge, person B runs `terraform apply <env>.tfplan` from the merged commit. A plan older than one day is not applied: plan again.
 
+## Secrets
+
+Key Vault `kv-<prefix>-<env>` holds the application secrets: `national-id-enc-key`, `national-id-hmac-key` (base64, 32 bytes each), `smtp-username`, `smtp-password`. Terraform creates the vault and the access rules but no secret values, so no secret reaches the state. The application reads them through Key Vault references with its managed identity; restart the app after a change.
+
+To set or rotate a secret (the secrets officer group, activated through PIM):
+
+1. Add your public IP as `key_vault_admin_ip_ranges = ["<ip>/32"]` in the tfvars and apply. The vault is otherwise closed to the internet.
+2. Write the value from a file, never on the command line. For a new key: `umask 077 && openssl rand -base64 32 > /tmp/secret.txt`, then `az keyvault secret set --vault-name kv-<prefix>-<env> --name <secret-name> --file /tmp/secret.txt`, then `rm -P /tmp/secret.txt` (macOS) or `shred -u /tmp/secret.txt` (Linux).
+3. Remove the IP from the tfvars and apply again, so the vault closes.
+4. Restart the web app: `az webapp restart -g rg-<prefix>-<env> -n app-<prefix>-<env>`.
+
+Rotation: every secret at least once a year, and at once on a suspected compromise. Rotating `national-id-enc-key` or `national-id-hmac-key` also needs a re-encryption of stored national IDs; that procedure is TASKS.md task 43. The previous version stays in the vault (soft delete, 90 days, purge protection), so a mistake can be rolled back with `az keyvault secret set-attributes` or by restoring the version.
+
 ## Disaster recovery
 
 Recovery is a cold rebuild: `terraform apply` into an empty resource group or region, then a point-in-time restore of PostgreSQL (`az postgres flexible-server restore`, or `geo-restore` into the paired region), then a deployment of the last release package (TASKS.md task 56). Backups are geo-redundant and kept for `backup_retention_days`. The restore rehearsal belongs to TASKS.md task 26.
