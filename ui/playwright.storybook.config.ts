@@ -26,7 +26,7 @@ const config: PlaywrightTestConfig = {
     },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
     webServer: {
-        command: 'npx storybook dev -p 6007 --no-open',
+        command: 'npx storybook dev -p 6007',
         url: 'http://localhost:6007',
         reuseExistingServer: false,
         timeout: 180 * 1000,

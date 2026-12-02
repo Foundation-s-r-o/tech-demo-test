@@ -5,7 +5,7 @@ import TsconfigPathsPlugin from 'tsconfig-paths-webpack-plugin'
 import webpack from 'webpack'
 import dotenv from 'dotenv'
 
-// Storybook 10 loads main.js as an ES module. require and __dirname are not defined there.
+// Storybook loads this file as an ES module. require and __dirname are not defined there.
 const require = createRequire(import.meta.url)
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -25,7 +25,6 @@ export default {
 
     addons: [
         '@storybook/addon-links',
-        'storybook-react-i18next',
         '@storybook/addon-docs'
     ],
 

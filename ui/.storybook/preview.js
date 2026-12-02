@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router-dom'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import '../src/assets/sass/main.scss'
 import ContextProviders from '../src/components/shared/ContextProviders'
-import i18n from '../src/common/i18n'
+// Initializes i18next and registers it with react-i18next, so stories render translated text.
+import '../src/common/i18n'
 
 export const parameters = {
     actions: { argTypesRegex: '^on[A-Z].*' },
@@ -13,14 +14,9 @@ export const parameters = {
             date: /Date$/,
         },
     },
-
-    // Required by the storybook-react-i18next addon (the app's i18next instance).
-    i18n,
 }
 
 export const initialGlobals = {
-    locale: 'sk',
-    locales: { sk: 'Slovensky' },
     theme: 'light',
 }
 
