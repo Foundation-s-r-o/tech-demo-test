@@ -85,15 +85,9 @@ the repository pattern, OpenAPI-generated clients, and the ADR habit are all
 present so a new project can be cloned from a working baseline rather than a
 checklist.
 
-### No supported deployment by design
+### Azure as the reference deployment
 
-There is intentionally **no** container or cloud deployment definition. The
-stale Docker / Compose / ECR / Elastic Beanstalk scaffolding was removed because
-a real deployment must start from a documented threat model, a `prod` profile,
-external secret management, TLS, and an explicit identity-provisioning design —
-none of which a template should pretend to ship. See
-[Deferred Production Path](#deferred-production-path).
-([ADR-0007](./ADR/0007-no-supported-deployment.md))
+The template ships one reference deployment: Terraform for Azure in [`infra/azure`](../infra/azure/README.md) (App Service, PostgreSQL Flexible Server, Key Vault, Front Door with WAF, Application Insights). The repository never applies it on its own, and real data needs the production activation gate (TASKS.md task 46). A fork on another platform replaces `infra/azure` and the ADR. ([ADR-0014](./ADR/0014-azure-reference-deployment.md), which supersedes ADR-0007)
 
 ---
 
@@ -528,13 +522,14 @@ load-bearing decision in this document is backed by an ADR:
 | [0004](./ADR/0004-spring-security-session-auth.md) | Spring Security session login | [Auth feature](#auth-feature-auth) |
 | [0005](./ADR/0005-react-typescript-spa.md) | React + TypeScript SPA | [Frontend](#frontend) |
 | [0006](./ADR/0006-rest-openapi-generated-client.md) | REST + code-first OpenAPI client | [API client](#api-client--cross-cutting) |
-| [0007](./ADR/0007-no-supported-deployment.md) | No supported deployment by design | [Deferred Production Path](#deferred-production-path) |
+| [0007](./ADR/0007-no-supported-deployment.md) | No supported deployment by design (superseded by 0014) | — |
 | [0008](./ADR/0008-strict-quality-security-gate.md) | Strict quality & security gate | [Quality & Security Gate](#quality--security-gate) |
 | [0009](./ADR/0009-observability-actuator-micrometer.md) | Actuator + Micrometer observability | [Tech Stack](#tech-stack) |
 | [0010](./ADR/0010-test-harness-playwright-e2e.md) | Layered test harness; `./doctor` as entry point | [Quality & Security Gate](#quality--security-gate) |
 | [0011](./ADR/0011-civil-registry-schema-port.md) | Civil-registry schema port with app-layer enforcement | [System Overview](#system-overview), [Backend](#backend) |
 | [0012](./ADR/0012-rfc7807-error-contract.md) | RFC 7807 API error contract | [Infrastructure](#infrastructure-infrastructure) |
 | [0013](./ADR/0013-postgresql-migration-topology.md) | PostgreSQL migration topology, invariant ownership | [Deferred Production Path](#deferred-production-path) |
+| [0014](./ADR/0014-azure-reference-deployment.md) | Azure reference deployment | [Azure as the reference deployment](#azure-as-the-reference-deployment) |
 
 When you make a decision worth defending later (a stack pin, a security
 relaxation, a deferred phase), record it here rather than only in a commit

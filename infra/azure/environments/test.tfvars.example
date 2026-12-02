@@ -1,0 +1,12 @@
+# Copy to test.tfvars (git-ignored) and fill in. No secrets belong in this file.
+subscription_id                = "00000000-0000-0000-0000-000000000000"
+environment                    = "test"
+location                       = "westeurope"
+app_sku                        = "S1"
+postgres_sku                   = "B_Standard_B2s"
+postgres_ha                    = false
+backup_retention_days          = 7
+enable_bastion                 = false
+alert_emails                   = ["ops@example.sk"]
+postgres_entra_admin_object_id = "00000000-0000-0000-0000-000000000000"
+postgres_entra_admin_name      = "sg-techdemo-db-admins"

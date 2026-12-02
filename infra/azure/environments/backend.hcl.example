@@ -1,0 +1,7 @@
+# Remote state, one storage account container per environment. Copy to <env>.backend.hcl.
+# The storage account itself is created once by hand (see README), with versioning and soft delete.
+resource_group_name  = "rg-techdemo-tfstate"
+storage_account_name = "sttechdemotfstate"
+container_name       = "tfstate"
+key                  = "test.tfstate"
+use_azuread_auth     = true

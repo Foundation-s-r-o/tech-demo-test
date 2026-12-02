@@ -1,0 +1,102 @@
+# App Service: one executable JAR (API + SPA, TASKS.md task 56) on Java 21, with a staging slot for
+# swap deployments. Outbound traffic goes through the VNet; nothing is reachable over FTP.
+
+resource "azurerm_service_plan" "main" {
+  name                = "asp-${local.name}"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  os_type             = "Linux"
+  sku_name            = var.app_sku
+  tags                = local.tags
+}
+
+locals {
+  app_settings = {
+    SPRING_PROFILES_ACTIVE              = "prod"
+    APP_PUBLIC_URL                      = "https://${local.public_host}"
+    APP_ALLOWED_ORIGINS                 = "https://${local.public_host}"
+    JAVA_OPTS                           = "-XX:MaxRAMPercentage=75"
+    WEBSITES_CONTAINER_START_TIME_LIMIT = "300"
+  }
+  public_host = var.public_hostname != "" ? var.public_hostname : "${local.name}.example.invalid"
+}
+
+resource "azurerm_linux_web_app" "main" {
+  name                                           = "app-${local.name}"
+  resource_group_name                            = azurerm_resource_group.main.name
+  location                                       = azurerm_resource_group.main.location
+  service_plan_id                                = azurerm_service_plan.main.id
+  https_only                                     = true
+  virtual_network_subnet_id                      = azurerm_subnet.app.id
+  client_affinity_enabled                        = true # session login: one browser session stays on one instance
+  ftp_publish_basic_authentication_enabled       = false
+  webdeploy_publish_basic_authentication_enabled = false
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  site_config {
+    always_on                         = true
+    minimum_tls_version               = "1.2"
+    ftps_state                        = "Disabled"
+    http2_enabled                     = true
+    vnet_route_all_enabled            = true
+    health_check_path                 = "/actuator/health"
+    health_check_eviction_time_in_min = 5
+
+    application_stack {
+      java_server         = "JAVA"
+      java_server_version = "21"
+      java_version        = "21"
+    }
+  }
+
+  app_settings = local.app_settings
+
+  logs {
+    detailed_error_messages = false
+    failed_request_tracing  = false
+    http_logs {
+      file_system {
+        retention_in_days = 7
+        retention_in_mb   = 35
+      }
+    }
+  }
+
+  tags = local.tags
+}
+
+resource "azurerm_linux_web_app_slot" "staging" {
+  name                                           = "staging"
+  app_service_id                                 = azurerm_linux_web_app.main.id
+  https_only                                     = true
+  virtual_network_subnet_id                      = azurerm_subnet.app.id
+  client_affinity_enabled                        = true
+  ftp_publish_basic_authentication_enabled       = false
+  webdeploy_publish_basic_authentication_enabled = false
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  site_config {
+    always_on                         = true
+    minimum_tls_version               = "1.2"
+    ftps_state                        = "Disabled"
+    http2_enabled                     = true
+    vnet_route_all_enabled            = true
+    health_check_path                 = "/actuator/health"
+    health_check_eviction_time_in_min = 5
+
+    application_stack {
+      java_server         = "JAVA"
+      java_server_version = "21"
+      java_version        = "21"
+    }
+  }
+
+  app_settings = local.app_settings
+  tags         = local.tags
+}

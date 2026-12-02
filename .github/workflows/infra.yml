@@ -1,0 +1,50 @@
+name: Infrastructure
+
+# Static checks of infra/azure: terraform fmt and validate (no Azure credentials, no state).
+# Trivy misconfiguration checks of the same files run in security.yml.
+# Plan and apply are manual, under the two-person rule in infra/azure/README.md.
+on:
+  push:
+    branches: [ main ]
+    paths: [ "infra/**", ".github/workflows/infra.yml" ]
+  pull_request:
+    branches: [ main ]
+    paths: [ "infra/**", ".github/workflows/infra.yml" ]
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  TERRAFORM_VERSION: "1.17.1"
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/azure
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      # Release zip with a checksum check: no unpinned third-party action.
+      - name: Install Terraform
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}"
+          zip="terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          curl -sSfLO "$base/$zip"
+          curl -sSfL "$base/terraform_${TERRAFORM_VERSION}_SHA256SUMS" | grep " ${zip}\$" | sha256sum -c -
+          unzip -q "$zip" terraform
+          sudo install -m 0755 terraform /usr/local/bin/terraform
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validate
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate

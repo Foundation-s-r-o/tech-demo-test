@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [ADR-0014](0014-azure-reference-deployment.md)
 date: 2026-06-25
 deciders: Foundation engineering + CTO
 ---

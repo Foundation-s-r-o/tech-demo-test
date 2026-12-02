@@ -1,0 +1,13 @@
+# Copy to prod.tfvars (git-ignored) and fill in. No secrets belong in this file.
+subscription_id                = "00000000-0000-0000-0000-000000000000"
+environment                    = "prod"
+location                       = "westeurope"
+app_sku                        = "P1v3"
+postgres_sku                   = "GP_Standard_D2ds_v5"
+postgres_ha                    = true
+backup_retention_days          = 35
+enable_bastion                 = true
+public_hostname                = "registry.example.sk"
+alert_emails                   = ["ops@example.sk"]
+postgres_entra_admin_object_id = "00000000-0000-0000-0000-000000000000"
+postgres_entra_admin_name      = "sg-techdemo-db-admins"

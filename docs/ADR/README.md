@@ -34,13 +34,14 @@ General information about architecture decision records is available at
 | [0004](0004-spring-security-session-auth.md) | Identity via Spring Security session login; MFA in-app, external IdP optional | Accepted |
 | [0005](0005-react-typescript-spa.md) | Frontend as a React + TypeScript SPA | Accepted |
 | [0006](0006-rest-openapi-generated-client.md) | REST API with code-first OpenAPI and a generated TypeScript client | Accepted |
-| [0007](0007-no-supported-deployment.md) | No supported deployment artifact by design | Accepted |
+| [0007](0007-no-supported-deployment.md) | No supported deployment artifact by design | Superseded by [0014](0014-azure-reference-deployment.md) |
 | [0008](0008-strict-quality-security-gate.md) | Strict quality & security gate; running config is the authority | Accepted |
 | [0009](0009-observability-actuator-micrometer.md) | Observability via Actuator + Micrometer; full stack deferred | Accepted |
 | [0010](0010-test-harness-playwright-e2e.md) | Layered test harness with Playwright E2E and `./doctor` as the single entry point | Accepted |
 | [0011](0011-civil-registry-schema-port.md) | Port the civil-registry design into the app as its single schema (app-layer enforcement) | Accepted |
 | [0012](0012-rfc7807-error-contract.md) | RFC 7807 problem+json as the API error contract | Accepted |
 | [0013](0013-postgresql-migration-topology.md) | PostgreSQL migration topology and one owner per invariant | Accepted |
+| [0014](0014-azure-reference-deployment.md) | Azure as the reference deployment target | Accepted |
 
 ## Context
 

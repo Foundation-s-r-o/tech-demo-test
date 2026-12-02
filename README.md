@@ -83,6 +83,4 @@ verification recipe. In short:
 
 ## Deployment Status
 
-There is no supported deployment artifact in this template. A production fork
-must define its own threat model, `prod` profile, secret management, TLS
-boundary, identity provisioning, and observability runtime.
+The reference deployment is Terraform for Azure in [infra/azure](./infra/azure/README.md) ([ADR-0014](./docs/ADR/0014-azure-reference-deployment.md)). It is validated but not applied, and the application needs the PostgreSQL profile (TASKS.md task 6) before it runs there. Real data needs the production activation gate (TASKS.md task 46): owner, threat model, data classification, legal review, RPO/RTO.
