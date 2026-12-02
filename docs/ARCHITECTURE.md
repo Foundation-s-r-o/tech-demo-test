@@ -175,7 +175,7 @@ tech-demo-test/
 │       ├── gdpr/            # DSR, consent, disclosure register, Art. 15 export
 │       ├── auditlog/        # SHA-256 audit hash chain, access log, security events
 │       ├── codelist/        # reference codelists (read-only)
-│       └── infrastructure/  # cross-cutting: api/ (RFC 7807), db/, crypto/, web/, logging/
+│       └── infrastructure/  # cross-cutting: api/ (RFC 7807), db/, crypto/, web/, logging/, mail/
 ├── ui/                      # React SPA (webpack/npm)
 │   └── src/
 │       ├── api/             # generated OpenAPI client + shared Axios instance
@@ -304,6 +304,7 @@ their exact fields are part of the [OpenAPI contract](#http-surface).
 - `web/` — `WebConfiguration` (SPA history fallback resource handler; CORS is
   *not* here — see above).
 - `logging/` — `LoggingConfiguration` + `logback-spring.xml`.
+- `mail/` — `MailService`: asynchronous SMTP sending with retry and exponential backoff on a private two-thread pool; the counter `mail.messages` (outcome `sent`, `failed`, `disabled`) is the availability signal, and mail is not part of `/actuator/health`. Mail is off until `SPRING_MAIL_HOST` is set. Tests use the in-process GreenMail SMTP server.
 
 ### Dependency rules
 

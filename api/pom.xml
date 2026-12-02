@@ -25,6 +25,7 @@
 		<!-- Java 21 LTS. Boot 4 supports 17-25; the build is verified green on 25 too,
 		     but 21 is the project default (broadly installed, see .sdkmanrc). -->
 		<java.version>21</java.version>
+		<greenmail.version>2.1.16</greenmail.version>
 		<!-- Merged unit+IT line-coverage floor enforced by jacoco:check on verify.
 		     Regression guard, not a target — ratchet toward 0.80 (SECURITY.md). -->
 		<jacoco.line-coverage.minimum>0.70</jacoco.line-coverage.minimum>
@@ -77,6 +78,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- Outbound transactional mail over SMTP (TASKS.md task 51) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.validation</groupId>
@@ -138,6 +144,13 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- In-process SMTP server for mail tests; keeps verify Docker-free -->
+		<dependency>
+			<groupId>com.icegreen</groupId>
+			<artifactId>greenmail-junit5</artifactId>
+			<version>${greenmail.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

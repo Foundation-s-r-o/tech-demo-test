@@ -317,10 +317,11 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: `SECURITY.md` lists TLS termination as deferred with no task. The `prod` profile already sets the Secure cookie flag; nothing defines the proxy, HSTS, or the edge.
     - How: TLS 1.2 minimum (1.3 preferred), HTTP-to-HTTPS redirect, HSTS for at least one year, `server.forward-headers-strategy` set for the trusted proxy (aligns with task 44), a WAF in prevention mode with a per-IP rate rule at the edge, and the application accepting traffic only from the edge. Add an integration test that asserts the security headers (HSTS, `X-Content-Type-Options`, CSP) under the `prod` profile.
 
-51. **[High]** Add an outbound email capability.
+51. **[High]** **[Done]** Add an outbound email capability.
     - Goal: the application can send transactional email. MFA one-time codes (task 7), account activation and password reset (tasks 33, 52), and notifications all depend on it; today there is no mail support.
     - Clarification: keep the local loop Docker-free — use an in-process SMTP test server (for example GreenMail) in tests, not a container.
     - How: `spring-boot-starter-mail` over SMTP 587 with STARTTLS, credentials from the secret store (task 49); asynchronous sending with retry; mail availability exposed as a metric, not as part of `/actuator/health`, so a mail outage does not mark the application down; SPF, DKIM and DMARC for every deployed sender domain.
+    - Result: `infrastructure.mail.MailService` with `spring-boot-starter-mail`: asynchronous sending on a private pool, retry with exponential backoff (`app.mail.max-retries`, `app.mail.initial-delay`), counter `mail.messages` by outcome, `management.health.mail.enabled=false`. Port 587 with mandatory STARTTLS and AUTH in `application.properties`; mail stays off until `SPRING_MAIL_HOST` is set. `OutboundMail` rejects header injection. SECURITY.md lists the variables and the SPF/DKIM/DMARC requirement (DNS records belong to the deployment, task 55). Tests: `MailServiceTest` (retry, failure, disabled, injection), `MailServiceIT` (GreenMail, no Docker).
 
 52. **[High]** Add email-token account flows and a password policy.
     - Goal: users activate accounts and reset passwords themselves through secure, single-use links; passwords follow a written policy.
