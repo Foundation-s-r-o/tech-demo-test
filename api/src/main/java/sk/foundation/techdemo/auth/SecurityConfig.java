@@ -14,9 +14,14 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -36,6 +41,7 @@ public class SecurityConfig {
 	private static final String[] PUBLIC_PATHS = {
 		"/api/auth/login",
 		"/api/auth/csrf",
+		"/api/auth/password-reset/**",
 		"/actuator/health",
 		"/actuator/health/**",
 		"/swagger-ui/**",
@@ -74,9 +80,24 @@ public class SecurityConfig {
 		return configuration.getAuthenticationManager();
 	}
 
+	/** Tracks live sessions per user, so that a password reset can expire them (in memory, one instance). */
 	@Bean
-	public SessionAuthenticationStrategy sessionAuthenticationStrategy() {
-		return new ChangeSessionIdAuthenticationStrategy();
+	public SessionRegistry sessionRegistry() {
+		return new SessionRegistryImpl();
+	}
+
+	/** Removes destroyed sessions from the {@link SessionRegistry}. */
+	@Bean
+	public static HttpSessionEventPublisher httpSessionEventPublisher() {
+		return new HttpSessionEventPublisher();
+	}
+
+	/** Login rotates the session ID (fixation defence) and registers the new session. */
+	@Bean
+	public SessionAuthenticationStrategy sessionAuthenticationStrategy(SessionRegistry sessionRegistry) {
+		return new CompositeSessionAuthenticationStrategy(List.of(
+				new ChangeSessionIdAuthenticationStrategy(),
+				new RegisterSessionAuthenticationStrategy(sessionRegistry)));
 	}
 
 	/**
@@ -99,7 +120,8 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionRegistry sessionRegistry)
+			throws Exception {
 		CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
 		CsrfTokenRequestAttributeHandler csrfTokenRequestHandler = new CsrfTokenRequestAttributeHandler();
 		http
@@ -114,7 +136,13 @@ public class SecurityConfig {
 						.requestMatchers("/actuator/**").hasRole(SUPERVISOR)
 						.anyRequest().authenticated())
 				.sessionManagement(session -> session
-						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+						// No session limit; the registry lets a password reset expire all sessions.
+						// An expired session gets 401, like an anonymous request.
+						.maximumSessions(-1)
+						.sessionRegistry(sessionRegistry)
+						.expiredSessionStrategy(event -> event.getResponse()
+								.sendError(HttpStatus.UNAUTHORIZED.value())))
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.headers(headers -> headers

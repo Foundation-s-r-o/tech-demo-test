@@ -47,6 +47,8 @@ public class LocalAdminInitializer implements ApplicationRunner {
 		seedAccount("dpo", "dpo", "Dpo", "Officer", Role.DPO_OFFICER.name(), null, null);
 		seedAccount("auditor", "auditor", "Security", "Auditor", Role.SECURITY_AUDITOR.name(), null, null);
 		seedAccount("agency", "agency", "Agency", "Reader", Role.AGENCY_READER.name(), null, null);
+		// Dedicated to the password reset E2E test, which changes its password; other tests keep theirs.
+		seedAccount("pwreset", "pwreset", "Reset", "Demo", Role.AGENCY_READER.name(), null, null);
 
 		String citizenUid = userRepository.findByUsername(CITIZEN)
 				.map(User::getPersonUid)
@@ -91,6 +93,7 @@ public class LocalAdminInitializer implements ApplicationRunner {
 		user.setEnabled(true);
 		user.setOfficeCode(officeCode);
 		user.setPersonUid(personUid);
+		user.setEmail(username + "@example.org");
 		userRepository.save(user);
 	}
 }

@@ -1,6 +1,7 @@
 import { Field, Form, Formik } from 'formik'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../common/auth/useAuth'
 import { useModals } from '../../components/modals/useModals'
 import ErrorModal from '../../components/shared/alert-modals/ErrorModal'
@@ -73,6 +74,11 @@ const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
                             type="submit">
                             {t('common.btn.confirm')}
                         </FndtButton>
+                    </div>
+                    <div className="button-row pt-3">
+                        <Link id="login_forgot_link" to="/forgot-password">
+                            {t('component.passwordReset.forgotLink')}
+                        </Link>
                     </div>
                 </Form>
             )}

@@ -226,7 +226,8 @@ filter chain is the authority for the whole request lifecycle:
   deliberately does **not** also define CORS.
 - **CSRF** via a cookie/header token — the SPA fetches a token from
   `GET /api/auth/csrf` and echoes it in `X-XSRF-TOKEN`.
-- **Session fixation** defeated by session-ID rotation on login.
+- **Session fixation** defeated by session-ID rotation on login. Every login also registers its session in a `SessionRegistry`, so that a password reset can expire all sessions of the account.
+- **Password reset** by mailed link (`PasswordResetService`, policy in `PasswordPolicy`, per-source and per-account limits in `AttemptLimiter`); details in [`SECURITY.md`](../SECURITY.md).
 - **Authorization** enforced by request matchers (the matrix is authoritative in
   `SecurityConfig` and documented in [`SECURITY.md`](../SECURITY.md) — not copied
   here, since it changes with the matchers).

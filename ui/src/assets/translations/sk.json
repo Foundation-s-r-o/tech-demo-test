@@ -54,7 +54,9 @@
             "informacneOkno": "Informačné okno",
             "homepage": "Homepage",
             "oznamOChybe": "Oznam o chybe",
-            "prihlasenie": "Prihlásenie"
+            "prihlasenie": "Prihlásenie",
+            "zabudnuteHeslo": "Zabudnuté heslo",
+            "obnovenieHesla": "Obnovenie hesla"
         },
         "persons": {
             "title": "Osoby",
@@ -118,6 +120,29 @@
             "title": "Portál občana",
             "myData": "Moje údaje",
             "accessLog": "Kto pristupoval k mojim údajom"
+        },
+        "passwordReset": {
+            "forgotLink": "Zabudli ste heslo?",
+            "requestIntro": "Zadajte e-mail, ktorý je uvedený pri vašom účte. Pošleme vám naň odkaz na nastavenie nového hesla.",
+            "sendLink": "Poslať odkaz",
+            "requestSent": "Ak k zadanej adrese existuje účet, poslali sme naň odkaz na obnovenie hesla. Odkaz platí 30 minút.",
+            "policyHint": "Heslo musí mať aspoň 12 znakov a obsahovať aspoň 3 z týchto skupín: malé písmená, veľké písmená, číslice, iné znaky. Nesmie obsahovať prihlasovacie meno.",
+            "newPassword": "Nové heslo",
+            "confirmPassword": "Nové heslo znova",
+            "mismatch": "Heslá sa nezhodujú.",
+            "setPassword": "Nastaviť heslo",
+            "done": "Heslo je zmenené. Prihláste sa novým heslom.",
+            "invalidToken": "Odkaz na obnovenie hesla je neplatný alebo mu uplynula platnosť. Požiadajte o nový odkaz.",
+            "tooManyRequests": "Príliš veľa pokusov. Skúste to znova neskôr.",
+            "backToLogin": "Späť na prihlásenie",
+            "violations": {
+                "too_short": "Heslo je kratšie ako 12 znakov.",
+                "too_long": "Heslo je dlhšie ako 128 znakov.",
+                "too_few_classes": "Heslo neobsahuje aspoň 3 skupiny znakov.",
+                "contains_username": "Heslo obsahuje prihlasovacie meno.",
+                "too_common": "Heslo je príliš bežné.",
+                "reused": "Toto heslo ste nedávno použili. Zvoľte iné."
+            }
         }
     },
     "form": {

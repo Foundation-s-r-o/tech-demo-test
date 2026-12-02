@@ -8,6 +8,7 @@ import {
     GdprControllerApi,
     MarriageControllerApi,
     MeControllerApi,
+    PasswordResetControllerApi,
     PersonControllerApi
 } from './generated'
 import { BaseAPI } from './generated/base'
@@ -33,3 +34,4 @@ export const deathControllerApi = createApiInstance(DeathControllerApi)
 export const codelistControllerApi = createApiInstance(CodelistControllerApi)
 export const gdprControllerApi = createApiInstance(GdprControllerApi)
 export const auditControllerApi = createApiInstance(AuditControllerApi)
+export const passwordResetControllerApi = createApiInstance(PasswordResetControllerApi)

@@ -1,5 +1,7 @@
 package sk.foundation.techdemo.auth;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -50,5 +52,12 @@ public class User extends IdentifiableEntity<Long> {
 	/** The person this login represents, for CITIZEN portal logins (NULL otherwise). */
 	@Column(name = "PERSON_UID")
 	private String personUid;
+
+	/** Address for the self-service password reset link (NULL = no self-service reset). */
+	@Column(name = "EMAIL")
+	private String email;
+
+	@Column(name = "PASSWORD_CHANGED_AT")
+	private LocalDateTime passwordChangedAt;
 
 }

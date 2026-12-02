@@ -131,6 +131,7 @@ Authorities are `ROLE_<name>` for the six registry roles.
 | Codelists | `GET /api/codelists`, `…/items` | any authenticated |
 | Agency (minimal view) | `GET /api/agency/persons/{uid}` | AGENCY_READER (current-state projection only — no Art. 9 data, history, or vital records) |
 | Citizen portal | `GET /api/me`, `/me/access-log` | CITIZEN (own data, portal-eligible) |
+| Password reset | `POST /api/auth/password-reset/request`, `…/confirm` | public (CSRF token required, rate-limited) |
 | Health | `GET /actuator/health` | public |
 
 Personal-data reads additionally require an `X-Access-Purpose` header (missing → 400 problem+json)
@@ -142,10 +143,24 @@ Authentication failures are recorded to `AUDIT.SECURITY_EVENT` by `SecurityEvent
 NIS2 monitoring story). The write is best-effort: a failure to persist the security event is logged
 and swallowed so it can never change the authentication outcome.
 
+### Password reset and password policy
+
+Self-service reset by email link (`PasswordResetService`, `PasswordResetController`):
+
+- The link carries a 256-bit random token in the URL fragment (`/reset-password#token=…`), so the token never reaches server logs or the `Referer` header; the page removes it from the address bar. The database stores only its SHA-256 hash. A token is single use, expires after 30 minutes (`app.password-reset.ttl`), and a new request invalidates the older unused tokens of the account.
+- `request` answers 202 for every well-formed request, so the answer never tells whether an address has an account. Invalid, used and expired tokens get the same 400 answer.
+- Limits per application instance: a source address may request 5 links and try 10 confirmations per 15 minutes (then 429 with `Retry-After`); an account receives at most 3 links per hour, silently. Clustered limits and login throttling belong to TASKS.md tasks 2 and 44.
+- A successful reset expires every session of the account (`SessionRegistry`, in memory, one instance).
+- Events go to `AUDIT.SECURITY_EVENT`: `password_reset_requested`, `password_reset`, `rate_limited`. The actor is a username or empty, never an address or a token.
+- `APP_PUBLIC_URL` (the HTTPS origin of the SPA) is required under `prod`; the link is built from it.
+
+Password policy (`PasswordPolicy`; it applies to every password a user sets): 12 to 128 characters; at least three of lower case, upper case, digits and other characters; the username must not occur in it; it must not be on the common-password block list; it must differ from the current and the four previous passwords (`PASSWORD_HISTORY`). The seeded demo accounts below predate the policy and do not meet it.
+
 ## Local test accounts and production provisioning
 
-Six demo accounts are seeded **only** under the `local` / `it` profiles (`LocalAdminInitializer`),
-one per role, and are strictly local test data:
+Seven demo accounts are seeded **only** under the `local` / `it` profiles (`LocalAdminInitializer`),
+one per role plus one for the password reset test, and are strictly local test data. Each has the
+address `<username>@example.org`:
 
 | Account | Role | Note |
 | ------- | ---- | ---- |
@@ -155,6 +170,7 @@ one per role, and are strictly local test data:
 | `auditor/auditor` | SECURITY_AUDITOR | audit/security logs |
 | `agency/agency` | AGENCY_READER | minimal current-state view |
 | `citizen/citizen` | CITIZEN | linked to a seeded portal-eligible person |
+| `pwreset/pwreset` | AGENCY_READER | only for the password reset E2E test, which changes its password |
 
 Migration `V4` deletes the historical migration seed from every database; `LocalAdminInitializer`
 recreates these accounts only when the `local` or `it` profile is explicitly active. Never activate

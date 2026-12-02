@@ -41,6 +41,13 @@ const config: PlaywrightTestConfig = {
     },
     webServer: [
         {
+            // SMTP sink for mail flows (password reset); the e2e profile sends to port 2525.
+            command: 'node tests/helpers/smtpSink.mjs',
+            port: 2525,
+            reuseExistingServer: false,
+            timeout: 30 * 1000,
+        },
+        {
             command: './mvnw spring-boot:run -Dspring-boot.run.profiles=local,e2e -Dspring-boot.run.arguments=--server.port=8082',
             cwd: '../api',
             url: 'http://localhost:8082/actuator/health',

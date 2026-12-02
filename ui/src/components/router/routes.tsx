@@ -12,6 +12,8 @@ import DeathPage from '@pages/records/DeathPage'
 import GdprPage from '@pages/gdpr/GdprPage'
 import AuditPage from '@pages/audit/AuditPage'
 import MePage from '@pages/me/MePage'
+import ForgotPasswordPage from '@pages/password-reset/ForgotPasswordPage'
+import ResetPasswordPage from '@pages/password-reset/ResetPasswordPage'
 
 
 // Every app route is statically defined with a concrete path, so narrow RouteObject's
@@ -23,6 +25,14 @@ export const routes: {
     login: {
         path: '/login',
         element: <LoginPage />,
+    },
+    forgotPassword: {
+        path: '/forgot-password',
+        element: <ForgotPasswordPage />,
+    },
+    resetPassword: {
+        path: '/reset-password',
+        element: <ResetPasswordPage />,
     },
     root: {
         path: '/',
