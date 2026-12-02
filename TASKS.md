@@ -24,10 +24,6 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
    - Clarification: this is a `SECURITY.md` known residual gap. Current supported surface should be Actuator health plus any authenticated operational endpoint that is intentionally exposed. Keep full OTel/Prometheus/Grafana/Loki out unless reintroduced as supported runtime.
    - How: source of truth is Spring Boot Actuator's `management.endpoints.web.exposure.include`. Add a test (Playwright `test_observability.spec.ts` or a MockMvc slice) asserting `GET /actuator/health` is public/UP and `/actuator/**` returns 401 anonymous / 200 for SUPERVISOR, and make `doctor` echo the endpoint list it verifies.
 
-5. Reset the database/Flyway baseline.
-   - Goal: make the local database easy to wipe and recreate from a clean migration baseline.
-   - Clarification: this is a high-blast-radius change. Do it in its own batch, preserve required seed/demo data behavior, and verify a clean database can migrate from `V1__*`.
-   - How: squash V1-V8 into a single `V1__baseline.sql` (H2 is disposable/gitignored, so no `flyway:baseline` on live data is needed); move demo seeding out of migrations into the profile-gated `LocalAdminInitializer` so the V3-seed/V4-remove and V1-create/V8-drop churn disappears. Keep ANSI-portable SQL and verify a fresh DB migrates end-to-end via `./mvnw verify`.
 
 6. Add a PostgreSQL production profile.
    - Goal: provide a real production database path while preserving the fast embedded-H2 local loop.
@@ -252,10 +248,11 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: affects tasks 6 and 8. Production work starts only after the production activation gate (task 46).
     - How: make `prod` refuse to start without an explicit production datasource, or implement tasks 6 and 8 together as one epic.
 
-39. **[High]** Keep the Flyway migration history (withdraw task 5).
+39. **[High]** **[Done]** Keep the Flyway migration history (withdraw task 5).
     - Goal: persistent local and deployed databases keep migrating. Squashing V1-V8 invalidates applied Flyway checksums; H2 file mode is persistent, not disposable.
     - Clarification: task 5 treats Git as migration history. Flyway migrations are runtime compatibility history.
     - How: remove task 5, unless a deliberate one-time reset milestone with a documented database wipe is agreed.
+    - Result: task 5 removed. CLAUDE.md states that applied migrations are immutable.
 
 40. **[High]** Define the real dependency rules before ArchUnit.
     - Goal: architecture tests enforce rules the code follows. Task 12's "no cross-feature imports" conflicts with legitimate dependencies in `GdprApiService` and `RegistryPersonApiService`, and `docs/ARCHITECTURE.md` does not declare that rule.

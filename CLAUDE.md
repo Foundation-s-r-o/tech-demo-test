@@ -20,7 +20,9 @@ relax it for speed.
 
 **Non-negotiable conventions:** Flyway owns the schema in **portable ANSI SQL** — datasource and
 Hibernate dialect are **profile-driven** (never hardcode `H2Dialect` or vendor-specific
-SQL/types). Security is configured completely and **in the correct layer** (CORS in the security
+SQL/types). Applied migrations are **immutable**: change the schema with a new `V<n>__` file;
+never edit, squash or renumber an existing one, because a changed checksum stops every
+persistent database (local H2 file, deployed) from starting. Security is configured completely and **in the correct layer** (CORS in the security
 filter chain, ahead of authorization — not the MVC layer). The known **`admin`/`admin`** account
 exists only under the `local` / `it` profiles ([`SECURITY.md`](SECURITY.md)).
 
