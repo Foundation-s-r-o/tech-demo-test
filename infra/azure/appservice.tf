@@ -84,7 +84,7 @@ resource "azurerm_linux_web_app" "main" {
     }
   }
 
-  app_settings = merge(local.app_settings, local.secret_app_settings)
+  app_settings = merge(local.app_settings, local.secret_app_settings, local.monitoring_app_settings)
 
   logs {
     detailed_error_messages = false
@@ -166,6 +166,6 @@ resource "azurerm_linux_web_app_slot" "staging" {
     }
   }
 
-  app_settings = merge(local.app_settings, local.secret_app_settings)
+  app_settings = merge(local.app_settings, local.secret_app_settings, local.monitoring_app_settings)
   tags         = local.tags
 }

@@ -147,3 +147,21 @@ variable "jumpbox_ssh_public_key" {
   type        = string
   default     = ""
 }
+
+variable "slo_p95_ms" {
+  description = "Alert when the p95 response time of normal requests exceeds this (SLO start value, TASKS.md task 60)."
+  type        = number
+  default     = 1000
+}
+
+variable "slo_error_rate_percent" {
+  description = "Alert when the share of 5xx responses exceeds this percentage over 15 minutes."
+  type        = number
+  default     = 1
+}
+
+variable "log_retention_days" {
+  description = "Retention of the Log Analytics workspace (operational logs, TASKS.md task 27)."
+  type        = number
+  default     = 30
+}

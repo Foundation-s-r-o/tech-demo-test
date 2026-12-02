@@ -43,6 +43,26 @@ To set or rotate a secret (the secrets officer group, activated through PIM):
 
 Rotation: every secret at least once a year, and at once on a suspected compromise. Rotating `national-id-enc-key` or `national-id-hmac-key` also needs a re-encryption of stored national IDs; that procedure is TASKS.md task 43. The previous version stays in the vault (soft delete, 90 days, purge protection), so a mistake can be rolled back with `az keyvault secret set-attributes` or by restoring the version.
 
+## Monitoring and alerts
+
+`monitoring.tf`: Application Insights (workspace-based) with the Java agent (`ApplicationInsightsAgent_EXTENSION_VERSION=~3`), and a Log Analytics workspace that also receives the diagnostic logs of the web app, PostgreSQL, Key Vault and Front Door with its WAF. Production exposes only `/actuator/health`; the agent reads the Micrometer metrics inside the JVM, so no metrics endpoint is published.
+
+Every alert mails `alert_emails` through one action group:
+
+| Alert | Source | Threshold |
+| --- | --- | --- |
+| Health check | App Service metric `HealthCheckStatus` | below 100 % |
+| 5xx rate | `AppRequests` | above `slo_error_rate_percent` (1 %) in 15 min |
+| p95 latency | `AppRequests`, PDF extracts excluded | above `slo_p95_ms` (1000 ms) in 15 min |
+| CPU, memory | App Service plan | above 80 %, 85 % |
+| Database CPU, storage | PostgreSQL metrics | above 80 % |
+| Database availability, failed platform operations | Resource Health | degraded or unavailable |
+| Connection pool | `hikaricp.connections.pending` | above 0 |
+| Mail | `mail.messages`, outcome `failed` | above 0 |
+| Audit chain | `audit.chain.valid` (TASKS.md task 22) | below 1 |
+
+The SLO values are start values from TASKS.md task 60; change them there and here together. After the first deployment, check in Application Insights that the Micrometer metric names match the alert queries (the agent can rename meters), and send one test alert. Request URLs and logs in the workspace contain person UIDs and client addresses: access to the workspace is limited to the operations group, and its retention (`log_retention_days`) follows the log categories of TASKS.md tasks 27 and 47.
+
 ## Deploy and rollback
 
 Every release tag produces one package on the GitHub release: `tech-demo-vX.Y.Z.jar` (API and SPA) and `tech-demo-vX.Y.Z.jar.sha256` (`.github/workflows/release.yml`). The same package goes through every environment unchanged.
