@@ -243,11 +243,12 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: **[High]** read-access audits can be lost in production. Personal-data reads are `@Transactional(readOnly=true)` and call `AccessLogService.record()` inside that read-only transaction; test transactions mask this. This task precedes tasks 22, 27 and 28.
     - How: define a canonical audit-event payload with the entity ID and all security-relevant metadata; define write-audit and read-audit transaction semantics and the behaviour when audit persistence fails; add a transaction-boundary integration test without an enclosing test transaction; add tests that detect metadata and chain tampering; document tamper evidence versus tamper resistance and consider external anchoring for production.
 
-38. **[High]** **[Done]** Make the `prod` profile fail-fast until a production target exists.
+38. **[High]** **[VERIFIED]** Make the `prod` profile fail-fast until a production target exists.
     - Goal: no half-production profile. `application-prod.properties` has no production datasource and inherits H2 with a blank password, but `SECURITY.md` says to start production with `prod`.
     - Clarification: affects tasks 6 and 8. Production work starts only after the production activation gate (task 46).
     - How: make `prod` refuse to start without an explicit production datasource, or implement tasks 6 and 8 together as one epic.
     - Result: `ProdDatasourceGuard` fails a `prod` start before any bean is created when the datasource URL is missing or H2, or the credentials are blank. `application-prod.properties` reads `APP_DATASOURCE_*`. Tests: `ProdDatasourceGuardTest`, `ProdProfileStartupIT`. SECURITY.md documents the variables.
+    - Verification (2026-12-02): OK. The guard reads the effective properties, so `SPRING_DATASOURCE_*` overrides are checked too. `mvnw clean verify` (62 IT incl. `ProdProfileStartupIT`) and CI green on 23388ae.
 
 39. **[High]** **[VERIFIED]** Keep the Flyway migration history (withdraw task 5).
     - Goal: persistent local and deployed databases keep migrating. Squashing V1-V8 invalidates applied Flyway checksums; H2 file mode is persistent, not disposable.
