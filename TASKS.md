@@ -232,7 +232,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Clarification: `eslint-plugin-react` 7.x declares ESLint <= 9 and runs on ESLint 10 only with an explicit `settings.react.version`. TypeScript 7 has no classic compiler API, so `ts-loader` and `typescript-eslint` (TypeScript < 6.1) cannot use it. The source already compiles cleanly under `tsc` 7.
     - How: watch for an ESLint 10 release of `eslint-plugin-react` (or move to `@eslint-react/eslint-plugin`) and a TypeScript 7 release of `typescript-eslint`. Then restore `"version": "detect"`, bump TypeScript, replace `ts-loader` if it still needs the classic API, and drop `--legacy-peer-deps` from CircleCI, `ui/scripts/build.sh`, and CLAUDE.md.
 
-36. **[Critical]** **[Done]** Resolve the OpenAPI source of truth.
+36. **[Critical]** **[VERIFIED]** Resolve the OpenAPI source of truth.
     - Goal: one API contract. TASKS.md declares `db/openapi.yaml`, while [ADR-0006](docs/ADR/0006-rest-openapi-generated-client.md), `docs/ARCHITECTURE.md`, `ui/package.json` and the tests use the springdoc spec in `ui/api-docs.json`.
     - Clarification: affects task 15. Do not build task 15's dual-contract gate.
     - Result: code-first kept. ADR-0006 states that the springdoc output (`ui/api-docs.json`) is the only contract; `db/openapi.yaml`, `db/DESIGN.md` §10 and `docs/ARCHITECTURE.md` call it a design reference; task 15 is withdrawn and tasks 16, 17 and 19 point at `ui/api-docs.json`.
@@ -249,19 +249,21 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - How: make `prod` refuse to start without an explicit production datasource, or implement tasks 6 and 8 together as one epic.
     - Result: `ProdDatasourceGuard` fails a `prod` start before any bean is created when the datasource URL is missing or H2, or the credentials are blank. `application-prod.properties` reads `APP_DATASOURCE_*`. Tests: `ProdDatasourceGuardTest`, `ProdProfileStartupIT`. SECURITY.md documents the variables.
 
-39. **[High]** **[Done]** Keep the Flyway migration history (withdraw task 5).
+39. **[High]** **[VERIFIED]** Keep the Flyway migration history (withdraw task 5).
     - Goal: persistent local and deployed databases keep migrating. Squashing V1-V8 invalidates applied Flyway checksums; H2 file mode is persistent, not disposable.
     - Clarification: task 5 treats Git as migration history. Flyway migrations are runtime compatibility history.
     - How: remove task 5, unless a deliberate one-time reset milestone with a documented database wipe is agreed.
     - Result: task 5 removed. CLAUDE.md states that applied migrations are immutable.
+    - Verification (2026-12-02): OK. Comment: no gate enforces the immutability rule. `verify` and CI start on a fresh database, so an edited `V<n>__` file passes; task 75 adds the gate.
 
-40. **[High]** **[Done]** Define the real dependency rules before ArchUnit.
+40. **[High]** **[TOFIX]** Define the real dependency rules before ArchUnit.
     - Goal: architecture tests enforce rules the code follows. Task 12's "no cross-feature imports" conflicts with legitimate dependencies in `GdprApiService` and `RegistryPersonApiService`, and `docs/ARCHITECTURE.md` does not declare that rule.
     - Clarification: affects task 12.
     - How: document allowed dependency directions in `docs/ARCHITECTURE.md`, then enforce cycles, controller/repository boundaries and infrastructure direction.
     - Result: `docs/ARCHITECTURE.md` "Dependency rules" lists six rules derived from the import graph; task 12 now points at them. The one violation (`infrastructure.api` imported `auth.exception.UnauthorizedException`) is fixed: the exception moved to `infrastructure.api`.
+    - Verification (2026-12-02): TOFIX. Rule 4 in `docs/ARCHITECTURE.md` allows a controller only its own feature's services, `auth.CurrentUser` and `infrastructure.api`, but `registry.api.MeController` imports `auditlog.api.AccessLogEntryDTO`. Rule 5 allows that DTO for an `api` package. Say in rule 4 that controllers may use the DTOs that rule 5 allows, or task 12's ArchUnit rule fails on `MeController`. Rules 1 and 3 match the code; `mvnw clean verify` and CI are green on 7fa2cd5.
 
-41. **[High]** **[Done]** Design the PostgreSQL migration topology and invariant ownership.
+41. **[High]** **[VERIFIED]** Design the PostgreSQL migration topology and invariant ownership.
     - Goal: one owner per invariant. Task 6 adds RLS, triggers, exclusion constraints and partitioning while the application still enforces the same rules.
     - Clarification: affects task 6. PostgreSQL tests stay an opt-in profile or job, not normal `verify` (ADR-0003, ADR-0008).
     - How: define common versus PostgreSQL-only Flyway locations and an enforcement-ownership matrix (application versus database). Avoid duplicate auditing and conflicting enforcement.
@@ -415,11 +417,21 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 73. Keep all libraries current with a fixed upgrade cadence.
     - Goal: no dependency more than one minor release behind, majors adopted on purpose, and the upgrade work stays small and predictable.
     - Clarification: snapshot 2026-12-02. Python (`db/`) is current. Spring Boot manages most backend versions: never pin a Boot-managed library except for a CVE, and remove the pin when Boot catches up. TypeScript 7 and the `eslint-plugin-react` peer gap are task 35. Jakarta EE APIs and Hibernate 8 arrive with a future Spring Boot major; do not bump them directly.
-    - **[Done 562573f]** How, batch A (one cycle, low risk): merge the open Dependabot PRs after green CI — Maven 3.8.6 -> 3.10.2 with wrapper 3.1.0 -> 3.3.4 (#240, #243), JaCoCo 0.8.16 (#242). Remove the direct `okio-jvm` dependency instead of bumping it (#241): nothing else uses okio, it was added only to pin a CVE fix. Bump Checkstyle 14.5.0 and Playwright 1.65.2. Remove the deprecated `@types/react-bootstrap` stub; react-bootstrap ships its own types. Verify at stage S2.
-    - **[Done a3ce9ee]** How, batch B (one cycle, medium risk): kept OpenAPI 3.0 output. springdoc 3.0.3 -> 3.2.1 together with the OpenAPI generator JAR 6.0.1 -> 7.28.0 (`ui/openapitools.json`). Regenerate the client, refresh `ui/api-docs.json`, and decide whether to move from OpenAPI 3.0 to 3.1 output (`springdoc.api-docs.version`). Verify at stage S2 with the OpenAPI contract test and the drift check.
-    - **[Done]** How, batch C (one major per cycle, each with its own commit and verification): Storybook 11 **[Done 2ad5a4a]**; OpenPDF 2 -> 3 **[Done a26a8af]**; dotenv 18 **[Done c18e162]**; Node 24 LTS minimum **[Done 5b7c8b7]**; Node 26 (Active LTS since October 2026) as the minimum is a later decision. Java 25 LTS is optional: decide when Spring Boot recommends it.
+    - **[TOFIX 562573f]** How, batch A (one cycle, low risk): merge the open Dependabot PRs after green CI — Maven 3.8.6 -> 3.10.2 with wrapper 3.1.0 -> 3.3.4 (#240, #243), JaCoCo 0.8.16 (#242). Remove the direct `okio-jvm` dependency instead of bumping it (#241): nothing else uses okio, it was added only to pin a CVE fix. Bump Checkstyle 14.5.0 and Playwright 1.65.2. Remove the deprecated `@types/react-bootstrap` stub; react-bootstrap ships its own types. Verify at stage S2. Verification (2026-12-02): TOFIX. `docs/UPGRADE_PLAN.md` "Deferred Work" row 8 still lists the `@types/react-bootstrap` removal as open; remove the row. Code, closed Dependabot PRs #240-#243 and S2 are OK.
+    - **[VERIFIED a3ce9ee]** How, batch B (one cycle, medium risk): kept OpenAPI 3.0 output. springdoc 3.0.3 -> 3.2.1 together with the OpenAPI generator JAR 6.0.1 -> 7.28.0 (`ui/openapitools.json`). Regenerate the client, refresh `ui/api-docs.json`, and decide whether to move from OpenAPI 3.0 to 3.1 output (`springdoc.api-docs.version`). Verify at stage S2 with the OpenAPI contract test and the drift check.
+    - **[VERIFIED]** How, batch C (one major per cycle, each with its own commit and verification): Storybook 11 **[Done 2ad5a4a]**; OpenPDF 2 -> 3 **[Done a26a8af]**; dotenv 18 **[Done c18e162]**; Node 24 LTS minimum **[Done 5b7c8b7]**; Node 26 (Active LTS since October 2026) as the minimum is a later decision. Java 25 LTS is optional: decide when Spring Boot recommends it. Verification (2026-12-02): OK. Comment: `SECURITY.md` says `engines` enforces the Node minimum, but npm only warns until batch D adds `engine-strict`.
     - How, batch D (CI and toolchain pins, low risk; Dependabot does not cover them today): add the `github-actions` ecosystem to `.github/dependabot.yml`; the SHA-pinned `actions/checkout` and `actions/cache` are still v4 (latest v7 and v6). Bump the CircleCI `circleci/node@5` orb and pin its executor to Node 24, because `node/default` and the floating `cimg/openjdk:21.0-node` tag do not state a Node version. Enforce the Node 24 minimum with `engine-strict=true` in `ui/.npmrc`: npm only warns on the `engines` field, so CI can pass on an older Node. Add `maven-enforcer-plugin` with `requireMavenVersion` 3.10.2 to match the wrapper; `versions:display-plugin-updates` reports that it is missing. Verify at stage S2 and confirm the Node version in the CircleCI job log.
     - How, cadence: Dependabot patch/minor PRs are merged weekly when CI is green. Batches B and C run as a monthly upgrade session, then a release per the CLAUDE.md release rule. Start each session with `npm outdated` in `ui/` and `./mvnw versions:display-dependency-updates versions:display-plugin-updates -DprocessDependencyManagement=false` in `api/`, and add newly found majors to batch C. Ignore milestone (`-M`) versions in the report. After the session, refresh `docs/trivy-report.txt` and the Sonar metrics of both projects.
+
+74. **[Medium]** Make the FOSSA step of the security scan use one revision.
+    - Goal: `scripts/security_scan.sh fossa` tests the revision it analyzed.
+    - Clarification: `fossa analyze` and `fossa test` each infer the revision. When HEAD moves between the two calls (another commit during the scan) or the checkout is a detached git worktree, `fossa test` asks for a revision that FOSSA does not have and the step fails with "no readable result". Found while verifying task 73 on 2026-12-02.
+    - How: resolve the revision once (`git rev-parse HEAD`) and pass `--revision` to both calls. Verify with a scan from a detached worktree.
+
+75. **[Medium]** Enforce that applied Flyway migrations are immutable.
+    - Goal: an edit, rename or delete of an existing `V<n>__` migration fails the gate before it reaches a persistent database.
+    - Clarification: CLAUDE.md and ADR-0013 state the rule (task 39). `verify` and CI migrate a fresh database, so Flyway checksum validation never sees an edited migration.
+    - How: a CI and `./doctor` check that fails when `git diff` against the last release tag modifies, renames or deletes a file under `api/src/main/resources/db/migration*`; additions pass.
 
 ## Task discovery rules
 
