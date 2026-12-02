@@ -9,3 +9,7 @@ output "web_app_name" {
 output "postgres_host" {
   value = azurerm_postgresql_flexible_server.main.fqdn
 }
+
+output "front_door_host" {
+  value = azurerm_cdn_frontdoor_endpoint.main.host_name
+}

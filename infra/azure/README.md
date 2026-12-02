@@ -22,6 +22,14 @@ Create a storage account for the state by hand, with blob versioning, soft delet
 4. Person B reviews the code and the plan, and approves the pull request. For `prod`, person B is never the author.
 5. After the merge, person B runs `terraform apply <env>.tfplan` from the merged commit. A plan older than one day is not applied: plan again.
 
+## Edge
+
+Front Door Premium (`frontdoor.tf`) is the only public entry: HTTP redirects to HTTPS, TLS 1.2 is the minimum, the certificate is managed, and a WAF policy in prevention mode applies the Microsoft default rule set 2.1, the bot manager rule set, and a per-IP rate rule (`waf_rate_limit_per_minute`). App Service admits only the `AzureFrontDoor.Backend` service tag with this profile's `X-Azure-FDID` header; its deployment endpoint (SCM) admits only `deploy_ip_ranges`. The app runs with the profiles `prod,azure`.
+
+For a custom domain, set `public_hostname`, apply, then create the DNS records that `az afd custom-domain show` lists (TXT validation and CNAME to the endpoint).
+
+After every edge change, check the TLS setup from outside: `testssl.sh --severity MEDIUM https://<public host>`. Expect no protocol below TLS 1.2, no weak cipher, and an HSTS header. Run the WAF in `Detection` mode only for a short, documented tuning window.
+
 ## Secrets
 
 Key Vault `kv-<prefix>-<env>` holds the application secrets: `national-id-enc-key`, `national-id-hmac-key` (base64, 32 bytes each), `smtp-username`, `smtp-password`. Terraform creates the vault and the access rules but no secret values, so no secret reaches the state. The application reads them through Key Vault references with its managed identity; restart the app after a change.

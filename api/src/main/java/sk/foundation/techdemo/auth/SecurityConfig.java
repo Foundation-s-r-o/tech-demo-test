@@ -151,6 +151,11 @@ public class SecurityConfig {
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.headers(headers -> headers
+						// HSTS for one year on HTTPS requests. Behind the edge the request counts as HTTPS
+						// through X-Forwarded-Proto (server.forward-headers-strategy in the azure profile).
+						.httpStrictTransportSecurity(hsts -> hsts
+								.maxAgeInSeconds(31_536_000)
+								.includeSubDomains(true))
 						.frameOptions(frame -> frame.deny())
 						.contentSecurityPolicy(csp -> csp.policyDirectives(CSP_POLICY))
 						.referrerPolicy(referrer -> referrer

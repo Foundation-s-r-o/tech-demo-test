@@ -12,7 +12,8 @@ resource "azurerm_service_plan" "main" {
 
 locals {
   app_settings = {
-    SPRING_PROFILES_ACTIVE              = "prod"
+    # azure: trust the client address that Front Door sends (application-azure.properties).
+    SPRING_PROFILES_ACTIVE              = "prod,azure"
     APP_PUBLIC_URL                      = "https://${local.public_host}"
     APP_ALLOWED_ORIGINS                 = "https://${local.public_host}"
     JAVA_OPTS                           = "-XX:MaxRAMPercentage=75"
@@ -24,7 +25,7 @@ locals {
     APP_DATASOURCE_URL      = "jdbc:postgresql://${azurerm_postgresql_flexible_server.main.fqdn}:5432/registry?sslmode=verify-full"
     APP_DATASOURCE_USERNAME = "app-${local.name}"
   }
-  public_host = var.public_hostname != "" ? var.public_hostname : "${local.name}.example.invalid"
+  public_host = var.public_hostname != "" ? var.public_hostname : azurerm_cdn_frontdoor_endpoint.main.host_name
 }
 
 resource "azurerm_linux_web_app" "main" {
@@ -50,6 +51,31 @@ resource "azurerm_linux_web_app" "main" {
     vnet_route_all_enabled            = true
     health_check_path                 = "/actuator/health"
     health_check_eviction_time_in_min = 5
+
+    # Only this Front Door profile reaches the app (task 50): the service tag alone would admit
+    # every Front Door customer, so the X-Azure-FDID header pins it to this profile.
+    ip_restriction_default_action = "Deny"
+    ip_restriction {
+      name        = "front-door"
+      priority    = 100
+      action      = "Allow"
+      service_tag = "AzureFrontDoor.Backend"
+      headers {
+        x_azure_fdid = [azurerm_cdn_frontdoor_profile.main.resource_guid]
+      }
+    }
+
+    # The deployment endpoint (SCM) is closed except for the release runner ranges.
+    scm_ip_restriction_default_action = "Deny"
+    dynamic "scm_ip_restriction" {
+      for_each = var.deploy_ip_ranges
+      content {
+        name       = "deploy-${scm_ip_restriction.key}"
+        priority   = 100 + scm_ip_restriction.key
+        action     = "Allow"
+        ip_address = scm_ip_restriction.value
+      }
+    }
 
     application_stack {
       java_server         = "JAVA"
@@ -95,6 +121,31 @@ resource "azurerm_linux_web_app_slot" "staging" {
     vnet_route_all_enabled            = true
     health_check_path                 = "/actuator/health"
     health_check_eviction_time_in_min = 5
+
+    # Only this Front Door profile reaches the app (task 50): the service tag alone would admit
+    # every Front Door customer, so the X-Azure-FDID header pins it to this profile.
+    ip_restriction_default_action = "Deny"
+    ip_restriction {
+      name        = "front-door"
+      priority    = 100
+      action      = "Allow"
+      service_tag = "AzureFrontDoor.Backend"
+      headers {
+        x_azure_fdid = [azurerm_cdn_frontdoor_profile.main.resource_guid]
+      }
+    }
+
+    # The deployment endpoint (SCM) is closed except for the release runner ranges.
+    scm_ip_restriction_default_action = "Deny"
+    dynamic "scm_ip_restriction" {
+      for_each = var.deploy_ip_ranges
+      content {
+        name       = "deploy-${scm_ip_restriction.key}"
+        priority   = 100 + scm_ip_restriction.key
+        action     = "Allow"
+        ip_address = scm_ip_restriction.value
+      }
+    }
 
     application_stack {
       java_server         = "JAVA"

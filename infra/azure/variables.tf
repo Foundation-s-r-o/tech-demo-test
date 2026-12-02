@@ -135,3 +135,9 @@ variable "key_vault_admin_ip_ranges" {
   type        = list(string)
   default     = []
 }
+
+variable "deploy_ip_ranges" {
+  description = "Public IP ranges (CIDR) allowed to reach the deployment endpoint (SCM) of the web app, for example the release runner."
+  type        = list(string)
+  default     = []
+}
