@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import sk.foundation.techdemo.auth.exception.UnauthorizedException;
 
 /**
  * Centralized error handling. Emits RFC 7807 {@code application/problem+json} responses

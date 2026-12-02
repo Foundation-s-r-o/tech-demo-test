@@ -1,4 +1,4 @@
-package sk.foundation.techdemo.auth.exception;
+package sk.foundation.techdemo.infrastructure.api;
 
 public class UnauthorizedException extends RuntimeException {
 

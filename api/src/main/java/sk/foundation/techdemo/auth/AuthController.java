@@ -21,7 +21,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import sk.foundation.techdemo.auth.exception.UnauthorizedException;
+import sk.foundation.techdemo.infrastructure.api.UnauthorizedException;
 
 /**
  * Session-based login backed by {@link AppUserDetailsService}. Preserves the original

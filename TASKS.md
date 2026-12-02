@@ -64,7 +64,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 
 12. Codify the architecture rules as ArchUnit tests.
     - Goal: turn `docs/ARCHITECTURE.md` claims (feature packages over shared infrastructure,
-      controller -> API service -> domain, no cross-feature imports, constructor injection,
+      the dependency rules in `docs/ARCHITECTURE.md` "Dependency rules", constructor injection,
       no vendor dialect/SQL imports) into executable tests that fail `verify`.
     - Clarification: these rules are currently enforced only by review; ArchUnit makes the
       documentation self-verifying and catches drift from generated/refactored code.
@@ -254,10 +254,11 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - How: remove task 5, unless a deliberate one-time reset milestone with a documented database wipe is agreed.
     - Result: task 5 removed. CLAUDE.md states that applied migrations are immutable.
 
-40. **[High]** Define the real dependency rules before ArchUnit.
+40. **[High]** **[Done]** Define the real dependency rules before ArchUnit.
     - Goal: architecture tests enforce rules the code follows. Task 12's "no cross-feature imports" conflicts with legitimate dependencies in `GdprApiService` and `RegistryPersonApiService`, and `docs/ARCHITECTURE.md` does not declare that rule.
     - Clarification: affects task 12.
     - How: document allowed dependency directions in `docs/ARCHITECTURE.md`, then enforce cycles, controller/repository boundaries and infrastructure direction.
+    - Result: `docs/ARCHITECTURE.md` "Dependency rules" lists six rules derived from the import graph; task 12 now points at them. The one violation (`infrastructure.api` imported `auth.exception.UnauthorizedException`) is fixed: the exception moved to `infrastructure.api`.
 
 41. **[High]** **[Done]** Design the PostgreSQL migration topology and invariant ownership.
     - Goal: one owner per invariant. Task 6 adds RLS, triggers, exclusion constraints and partitioning while the application still enforces the same rules.
