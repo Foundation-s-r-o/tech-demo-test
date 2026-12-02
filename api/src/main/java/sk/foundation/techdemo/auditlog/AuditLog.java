@@ -58,6 +58,13 @@ public class AuditLog {
 	@Column(name = "TABLE_NAME", nullable = false)
 	private String tableName;
 
+	@Column(name = "ENTITY_ID")
+	private String entityId;
+
+	/** Hash payload format: 1 = original (rows and time only), 2 = full canonical event. */
+	@Column(name = "PAYLOAD_VERSION", nullable = false)
+	private Integer payloadVersion;
+
 	@Lob
 	@Column(name = "OLD_ROW")
 	private String oldRow;

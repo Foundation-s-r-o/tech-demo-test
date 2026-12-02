@@ -274,7 +274,7 @@ application-layer services.
 | Identity merge | `PersonMergeService` | duplicate→primary merge under pessimistic person-row locks; single-hop resolution |
 | Vital records | `VitalRecordsApiService` | append-only births/marriages/deaths, amendments (supervisor + reason), dissolution, Art. 9 medical |
 | GDPR | `GdprApiService` | DSR lifecycle, consent + withdrawal, disclosure register, full Art. 15 export |
-| Audit | `AuditService`, `AccessLogService` | SHA-256 hash chain (append + `verifyChain` with a chain-head tail check), read-access log |
+| Audit | `AuditService`, `AccessLogService` | SHA-256 hash chain over the full `AuditEvent` (append + `verifyChain` with a chain-head tail check), read-access log. Fail closed: the audit entry joins the business transaction; the access-log entry commits in its own transaction before data is returned ([`SECURITY.md`](../SECURITY.md)) |
 | Codelists | `CodelistService` | whitelisted read-only reference lists |
 | Agency | `AgencyController` (`agencyView`) | minimal current-state projection for `AGENCY_READER` |
 | Citizen portal | `MeController` | own data + own access log, portal-eligible only |

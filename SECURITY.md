@@ -101,6 +101,7 @@ Notes:
   office scoping, `BitemporalGuard`, `AuditService` hash chain, `PersonMergeService`). A non-app
   database client therefore bypasses scoping and tamper-evidence. Re-add the in-DB controls on the
   PostgreSQL switch — see the **PostgreSQL re-hardening delta** in [`db/DESIGN.md`](db/DESIGN.md).
+- **Audit trail: fail closed, tamper-evident, not tamper-resistant.** Each audit entry hashes the full event: table, action, entity ID, actor, role, client address, request ID, legal basis, old and new row, and time (payload version 2; entries from before V9 keep version 1). A write audit joins the business transaction, so a failed audit write rolls the change back. A read-access entry commits in its own transaction before the data is returned; if it fails, the read fails without data. Limit: `verifyChain` detects an edit, insert or delete of single rows, but a database writer can recompute the whole chain and its head. Production closes this gap with external anchoring: publish the chain-head hash at a fixed interval to a store that the database writer cannot change (WORM object storage or a separate signed log), and compare the head with the latest anchor during verification (TASKS.md task 22).
 - **National-id encryption keys.** The national identifier is stored AES-256-GCM-encrypted with a
   keyed HMAC for lookup (`NationalIdCryptoService`). Keys are read from configuration
   (`registry.crypto.national-id.enc-key` / `.hmac-key`); **fixed dev keys ship only with the

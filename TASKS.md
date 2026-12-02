@@ -134,7 +134,10 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
       verification endpoint.
     - Clarification: low priority; reuses the existing chain-verification service.
     - How: a `@Scheduled` job running the existing verification, exposing a Micrometer
-      gauge/counter (`audit.chain.valid`) and logging a security event on failure.
+      gauge/counter (`audit.chain.valid`) and logging a security event on failure. The same job
+      publishes the chain-head hash as an external anchor (WORM storage or a signed log outside the
+      database) and checks the head against the latest anchor, because a database writer can
+      recompute the whole chain (see SECURITY.md, audit trail).
 
 23. Add a docs link-and-reference check to doctor.
     - Goal: broken relative links and references to deleted files get caught mechanically —
@@ -238,10 +241,11 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Result: code-first kept. ADR-0006 states that the springdoc output (`ui/api-docs.json`) is the only contract; `db/openapi.yaml`, `db/DESIGN.md` §10 and `docs/ARCHITECTURE.md` call it a design reference; task 15 is withdrawn and tasks 16, 17 and 19 point at `ui/api-docs.json`.
     - How: keep the accepted code-first model and demote `db/openapi.yaml` to a design reference, or supersede ADR-0006 and migrate to contract-first on purpose.
 
-37. **[Critical]** Make audit integrity and audit transactions correct.
+37. **[Critical]** **[Done]** Make audit integrity and audit transactions correct.
     - Goal: the audit chain proves what it claims. `AuditService` hashes table, action, row and time, but leaves out actor, role, request ID, legal basis and client address. Several GDPR audit calls carry no old/new row identifier. A database writer can rewrite the whole chain and its head.
     - Clarification: **[High]** read-access audits can be lost in production. Personal-data reads are `@Transactional(readOnly=true)` and call `AccessLogService.record()` inside that read-only transaction; test transactions mask this. This task precedes tasks 22, 27 and 28.
     - How: define a canonical audit-event payload with the entity ID and all security-relevant metadata; define write-audit and read-audit transaction semantics and the behaviour when audit persistence fails; add a transaction-boundary integration test without an enclosing test transaction; add tests that detect metadata and chain tampering; document tamper evidence versus tamper resistance and consider external anchoring for production.
+    - Result: `AuditEvent` is the canonical payload (entity ID, actor, role, client address, request ID, legal basis, rows, time). V9 adds `ENTITY_ID` and `PAYLOAD_VERSION`; version 2 hashes every field with length prefixes, and version 1 rows stay verifiable. Every audit call passes the entity ID. Fail closed: `AuditService.record` requires a read-write transaction (`MANDATORY`, read-only rejected); `AccessLogService.record` runs in `REQUIRES_NEW`, and a failure fails the read. Tests: `AuditServiceTest` (tampering with each metadata field, v1/v2 chain, separator shifting, read-only guard), `RegistryDomainIT` (actor edit breaks the chain), `AuditTransactionIT` (no enclosing test transaction), `AccessLogFailClosedIT`. SECURITY.md documents tamper evidence versus tamper resistance; task 22 now includes external anchoring.
 
 38. **[High]** **[VERIFIED]** Make the `prod` profile fail-fast until a production target exists.
     - Goal: no half-production profile. `application-prod.properties` has no production datasource and inherits H2 with a blank password, but `SECURITY.md` says to start production with `prod`.

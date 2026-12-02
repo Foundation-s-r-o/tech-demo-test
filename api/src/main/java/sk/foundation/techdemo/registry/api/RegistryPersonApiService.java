@@ -19,6 +19,7 @@ import org.springframework.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
+import sk.foundation.techdemo.auditlog.AuditEvent;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auditlog.api.AccessLogEntryDTO;
 import sk.foundation.techdemo.auth.CurrentUser;
@@ -97,7 +98,7 @@ public class RegistryPersonApiService {
 
 		LocalDate validFrom = dto.validFrom() != null ? dto.validFrom() : dto.dateOfBirth();
 		insertDetail(uid, toDetailFromCreate(dto), validFrom, null, null, actor);
-		audit(T_PERSON, AuditAction.INSERT, null, json("personUid", uid), requestId);
+		audit(T_PERSON, AuditAction.INSERT, "personUid", uid, requestId);
 		return uid;
 	}
 
@@ -120,7 +121,7 @@ public class RegistryPersonApiService {
 		detail.setTitlesBefore(dto.titlesBefore());
 		detail.setTitlesAfter(dto.titlesAfter());
 		Long id = insertDetail(uid, detail, dto.validFrom(), dto.validTo(), dto.changeReason(), actor);
-		audit(T_DETAIL, AuditAction.INSERT, null, json("detailId", String.valueOf(id)), requestId);
+		audit(T_DETAIL, AuditAction.INSERT, "detailId", String.valueOf(id), requestId);
 		return id;
 	}
 
@@ -164,7 +165,7 @@ public class RegistryPersonApiService {
 			correctionTarget.setSupersededBy(id);
 			addressLinkRepository.save(correctionTarget);
 		}
-		audit(T_ADDRESS, AuditAction.INSERT, null, json("personAddressId", String.valueOf(id)), requestId);
+		audit(T_ADDRESS, AuditAction.INSERT, "personAddressId", String.valueOf(id), requestId);
 		return id;
 	}
 
@@ -207,7 +208,7 @@ public class RegistryPersonApiService {
 			correctionTarget.setSupersededBy(id);
 			religionRepository.save(correctionTarget);
 		}
-		audit(T_RELIGION, AuditAction.INSERT, null, json("personReligionId", String.valueOf(id)), requestId);
+		audit(T_RELIGION, AuditAction.INSERT, "personReligionId", String.valueOf(id), requestId);
 		return id;
 	}
 
@@ -530,9 +531,12 @@ public class RegistryPersonApiService {
 		accessLogService.record(CurrentUser.username(), uid, purpose, null, fields, requestId);
 	}
 
-	private void audit(String table, AuditAction action, String oldRow, String newRow, String requestId) {
-		auditService.record(SCHEMA, table, action, oldRow, newRow, CurrentUser.username(), CurrentUser.role(),
-				requestId, null);
+	private void audit(String table, AuditAction action, String idKey, String entityId, String requestId) {
+		auditService.record(AuditEvent.of(SCHEMA, table, action, entityId)
+				.newRow(json(idKey, entityId))
+				.actor(CurrentUser.username(), CurrentUser.role())
+				.requestId(requestId)
+				.build());
 	}
 
 	private static PersonDetail toDetailFromCreate(PersonCreateRequestDTO dto) {

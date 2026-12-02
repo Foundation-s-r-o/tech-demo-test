@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import sk.foundation.techdemo.BaseIT;
 import sk.foundation.techdemo.auditlog.AuditAction;
+import sk.foundation.techdemo.auditlog.AuditEvent;
 import sk.foundation.techdemo.auditlog.AuditLog;
 import sk.foundation.techdemo.auditlog.AuditLogRepository;
 import sk.foundation.techdemo.auditlog.AuditService;
@@ -57,10 +58,8 @@ class RegistryDomainIT extends BaseIT {
 
 	@Test
 	void auditChainVerifiesAndDetectsTampering() {
-		auditService.record("REGISTRY", "PERSON", AuditAction.INSERT, null, "{\"a\":1}",
-				"admin", "SUPERVISOR", "req-1", "art6_1c");
-		auditService.record("REGISTRY", "PERSON_DETAIL", AuditAction.INSERT, null, "{\"b\":2}",
-				"admin", "SUPERVISOR", "req-2", "art6_1c");
+		auditService.record(event("PERSON", "{\"a\":1}", "req-1"));
+		auditService.record(event("PERSON_DETAIL", "{\"b\":2}", "req-2"));
 
 		assertTrue(auditService.verifyChain().intact(), "freshly built chain must verify");
 
@@ -75,11 +74,24 @@ class RegistryDomainIT extends BaseIT {
 	}
 
 	@Test
+	void editingAuditMetadataBreaksChain() {
+		auditService.record(event("PERSON", "{\"a\":1}", "req-1"));
+		assertTrue(auditService.verifyChain().intact(), "freshly built chain must verify");
+
+		List<AuditLog> entries = auditLogRepository.findAllByOrderByAuditIdAsc();
+		AuditLog last = entries.get(entries.size() - 1);
+		last.setActor("someone-else");
+		auditLogRepository.saveAndFlush(last);
+
+		ChainVerificationResult result = auditService.verifyChain();
+		assertFalse(result.intact(), "editing the actor of a stored row must break the chain");
+		assertEquals(last.getAuditId(), result.firstBrokenId());
+	}
+
+	@Test
 	void deletingNewestAuditRowBreaksChainTail() {
-		auditService.record("REGISTRY", "PERSON", AuditAction.INSERT, null, "{\"a\":1}",
-				"admin", "SUPERVISOR", "req-1", "art6_1c");
-		auditService.record("REGISTRY", "PERSON", AuditAction.INSERT, null, "{\"b\":2}",
-				"admin", "SUPERVISOR", "req-2", "art6_1c");
+		auditService.record(event("PERSON", "{\"a\":1}", "req-1"));
+		auditService.record(event("PERSON", "{\"b\":2}", "req-2"));
 		assertTrue(auditService.verifyChain().intact(), "freshly built chain must verify");
 
 		List<AuditLog> entries = auditLogRepository.findAllByOrderByAuditIdAsc();
@@ -153,5 +165,14 @@ class RegistryDomainIT extends BaseIT {
 		detail.setRecordedAt(LocalDateTime.now());
 		detail.setRecordedBy("admin");
 		personDetailRepository.saveAndFlush(detail);
+	}
+
+	private static AuditEvent event(String table, String newRow, String requestId) {
+		return AuditEvent.of("REGISTRY", table, AuditAction.INSERT, "entity-" + requestId)
+				.newRow(newRow)
+				.actor("admin", "SUPERVISOR")
+				.requestId(requestId)
+				.legalBasis("art6_1c")
+				.build();
 	}
 }

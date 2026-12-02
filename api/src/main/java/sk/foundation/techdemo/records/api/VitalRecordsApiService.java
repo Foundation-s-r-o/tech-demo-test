@@ -15,6 +15,7 @@ import org.springframework.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
+import sk.foundation.techdemo.auditlog.AuditEvent;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auth.CurrentUser;
 import sk.foundation.techdemo.auth.Role;
@@ -69,7 +70,7 @@ public class VitalRecordsApiService {
 						dto.officeCode(), dto.bookYear(), dto.entryNo()).isEmpty());
 		BirthRecord record = toBirth(dto, UUID.randomUUID().toString(), null, null, null);
 		save(record);
-		audit(T_BIRTH, AuditAction.INSERT, json(K_RECORD_ID, record.getRecordId()), requestId);
+		audit(T_BIRTH, AuditAction.INSERT, K_RECORD_ID, record.getRecordId(), requestId);
 		logAccess(dto.childUid(), "birth-registration", requestId);
 		return record.getRecordId();
 	}
@@ -89,7 +90,7 @@ public class VitalRecordsApiService {
 		BirthRecord amended = toBirth(dto, UUID.randomUUID().toString(), previous.getRecordId(),
 				dto.amendmentReason(), CurrentUser.username());
 		save(amended);
-		audit(T_BIRTH, AuditAction.UPDATE, json(K_RECORD_ID, amended.getRecordId()), requestId);
+		audit(T_BIRTH, AuditAction.UPDATE, K_RECORD_ID, amended.getRecordId(), requestId);
 		return amended.getRecordId();
 	}
 
@@ -112,7 +113,7 @@ public class VitalRecordsApiService {
 						dto.officeCode(), dto.bookYear(), dto.entryNo()).isEmpty());
 		MarriageRecord record = toMarriage(dto, UUID.randomUUID().toString(), null, null, null);
 		save(record);
-		audit(T_MARRIAGE, AuditAction.INSERT, json(K_RECORD_ID, record.getRecordId()), requestId);
+		audit(T_MARRIAGE, AuditAction.INSERT, K_RECORD_ID, record.getRecordId(), requestId);
 		logAccess(dto.spouse1Uid(), "marriage-registration", requestId);
 		return record.getRecordId();
 	}
@@ -132,7 +133,7 @@ public class VitalRecordsApiService {
 		MarriageRecord amended = toMarriage(dto, UUID.randomUUID().toString(), previous.getRecordId(),
 				dto.amendmentReason(), CurrentUser.username());
 		save(amended);
-		audit(T_MARRIAGE, AuditAction.UPDATE, json(K_RECORD_ID, amended.getRecordId()), requestId);
+		audit(T_MARRIAGE, AuditAction.UPDATE, K_RECORD_ID, amended.getRecordId(), requestId);
 		return amended.getRecordId();
 	}
 
@@ -162,7 +163,7 @@ public class VitalRecordsApiService {
 		dissolution.setRecordedAt(LocalDateTime.now());
 		dissolution.setRecordedBy(CurrentUser.username());
 		dissolutionRepository.save(dissolution);
-		audit(T_DISSOLUTION, AuditAction.INSERT, json("dissolutionId", dissolution.getDissolutionId()), requestId);
+		audit(T_DISSOLUTION, AuditAction.INSERT, "dissolutionId", dissolution.getDissolutionId(), requestId);
 		logAccess(marriage.getSpouse1Uid(), "marriage-dissolution", requestId);
 		logAccess(marriage.getSpouse2Uid(), "marriage-dissolution", requestId);
 		return dissolution.getDissolutionId();
@@ -178,7 +179,7 @@ public class VitalRecordsApiService {
 						dto.officeCode(), dto.bookYear(), dto.entryNo()).isEmpty());
 		DeathRecord record = toDeath(dto, UUID.randomUUID().toString(), null, null, null);
 		save(record);
-		audit(T_DEATH, AuditAction.INSERT, json(K_RECORD_ID, record.getRecordId()), requestId);
+		audit(T_DEATH, AuditAction.INSERT, K_RECORD_ID, record.getRecordId(), requestId);
 		logAccess(dto.personUid(), "death-registration", requestId);
 		return record.getRecordId();
 	}
@@ -198,7 +199,7 @@ public class VitalRecordsApiService {
 		DeathRecord amended = toDeath(dto, UUID.randomUUID().toString(), previous.getRecordId(),
 				dto.amendmentReason(), CurrentUser.username());
 		save(amended);
-		audit(T_DEATH, AuditAction.UPDATE, json(K_RECORD_ID, amended.getRecordId()), requestId);
+		audit(T_DEATH, AuditAction.UPDATE, K_RECORD_ID, amended.getRecordId(), requestId);
 		return amended.getRecordId();
 	}
 
@@ -226,8 +227,8 @@ public class VitalRecordsApiService {
 		medical.setRecordedAt(LocalDateTime.now());
 		medical.setRecordedBy(CurrentUser.username());
 		deathMedicalRepository.save(medical);
-		audit(T_MEDICAL, existing.isPresent() ? AuditAction.UPDATE : AuditAction.INSERT,
-				json("deathRecordId", deathRecordId), requestId);
+		audit(T_MEDICAL, existing.isPresent() ? AuditAction.UPDATE : AuditAction.INSERT, "deathRecordId",
+				deathRecordId, requestId);
 	}
 
 	@Transactional(readOnly = true)
@@ -301,9 +302,12 @@ public class VitalRecordsApiService {
 		accessLogService.record(CurrentUser.username(), personUid, purpose, null, "vital-record", requestId);
 	}
 
-	private void audit(String table, AuditAction action, String newRow, String requestId) {
-		auditService.record(SCHEMA, table, action, null, newRow, CurrentUser.username(), CurrentUser.role(),
-				requestId, null);
+	private void audit(String table, AuditAction action, String idKey, String entityId, String requestId) {
+		auditService.record(AuditEvent.of(SCHEMA, table, action, entityId)
+				.newRow(json(idKey, entityId))
+				.actor(CurrentUser.username(), CurrentUser.role())
+				.requestId(requestId)
+				.build());
 	}
 
 	private void save(BirthRecord record) {

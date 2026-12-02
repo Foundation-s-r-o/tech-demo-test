@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import sk.foundation.techdemo.auditlog.AccessLogService;
 import sk.foundation.techdemo.auditlog.AuditAction;
+import sk.foundation.techdemo.auditlog.AuditEvent;
 import sk.foundation.techdemo.auditlog.AuditService;
 import sk.foundation.techdemo.auditlog.api.AccessLogEntryDTO;
 import sk.foundation.techdemo.auth.CurrentUser;
@@ -65,7 +66,7 @@ public class GdprApiService {
 		dsr.setDueAt(today.plusMonths(1));
 		dsr.setStatus(STATUS_RECEIVED);
 		Long id = dsrRepository.save(dsr).getRequestId();
-		audit(T_DSR, AuditAction.INSERT, requestId);
+		audit(T_DSR, AuditAction.INSERT, id, requestId);
 		return id;
 	}
 
@@ -85,7 +86,7 @@ public class GdprApiService {
 			dsr.setResolvedAt(LocalDate.now());
 		}
 		dsrRepository.save(dsr);
-		audit(T_DSR, AuditAction.UPDATE, requestId);
+		audit(T_DSR, AuditAction.UPDATE, id, requestId);
 		return toDsr(dsr);
 	}
 
@@ -100,7 +101,7 @@ public class GdprApiService {
 		consent.setGivenVia(dto.givenVia());
 		consent.setRecordedBy(CurrentUser.username());
 		Long id = consentRepository.save(consent).getConsentId();
-		audit(T_CONSENT, AuditAction.INSERT, requestId);
+		audit(T_CONSENT, AuditAction.INSERT, id, requestId);
 		return id;
 	}
 
@@ -123,7 +124,7 @@ public class GdprApiService {
 			religion.setChangeReason("consent withdrawn");
 		}
 		religionRepository.saveAll(backed);
-		audit(T_CONSENT, AuditAction.UPDATE, requestId);
+		audit(T_CONSENT, AuditAction.UPDATE, id, requestId);
 	}
 
 	// ------------------------------------------------------------ disclosures
@@ -132,7 +133,7 @@ public class GdprApiService {
 	public Long createDisclosure(DisclosureCreateRequestDTO dto, String requestId) {
 		Long id = recordDisclosure(dto.personUid(), dto.recipient(), dto.recipientType(), dto.legalBasis(),
 				dto.disclosedFields(), null);
-		audit(T_DISCLOSURE, AuditAction.INSERT, requestId);
+		audit(T_DISCLOSURE, AuditAction.INSERT, id, requestId);
 		return id;
 	}
 
@@ -160,8 +161,8 @@ public class GdprApiService {
 				listConsent(uid),
 				listDisclosure(uid),
 				accessLog(uid));
-		recordDisclosure(uid, "data subject", DATA_SUBJECT, "art15", "full-export", null);
-		audit(T_DISCLOSURE, AuditAction.INSERT, requestId);
+		Long disclosureId = recordDisclosure(uid, "data subject", DATA_SUBJECT, "art15", "full-export", null);
+		audit(T_DISCLOSURE, AuditAction.INSERT, disclosureId, requestId);
 		return export;
 	}
 
@@ -188,9 +189,11 @@ public class GdprApiService {
 		return disclosureRepository.save(disclosure).getDisclosureId();
 	}
 
-	private void audit(String table, AuditAction action, String requestId) {
-		auditService.record(SCHEMA, table, action, null, null, CurrentUser.username(), CurrentUser.role(),
-				requestId, null);
+	private void audit(String table, AuditAction action, Long entityId, String requestId) {
+		auditService.record(AuditEvent.of(SCHEMA, table, action, String.valueOf(entityId))
+				.actor(CurrentUser.username(), CurrentUser.role())
+				.requestId(requestId)
+				.build());
 	}
 
 	private static DsrResponseDTO toDsr(DataSubjectRequest d) {
