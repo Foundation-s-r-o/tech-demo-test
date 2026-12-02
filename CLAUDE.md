@@ -196,6 +196,8 @@ Active workflows (`.github/workflows/`):
 | ---- | ------- | ------------ |
 | `fossa.yml` | push/PR on `main` | FOSSA license + vuln scan (scan-only, no test gate) |
 | `security.yml` | push/PR on `main`, Monday 05:00 UTC, manual | `scripts/security_scan.sh semgrep pins trivy` (blocking); the schedule adds `npm-audit` |
+| `release.yml` | tag `v*.*.*` | Release package (JAR with the SPA, `.sha256`) and notes from `CHANGELOG.md` on the GitHub release |
+| `infra.yml` | push/PR on `infra/**` | `terraform fmt` and `validate` of `infra/azure` |
 | `dast.yml` | Monday 06:00 UTC, manual | `scripts/dast_scan.sh`: OWASP ZAP scan of the API, report as artifact; advisory until `DAST_STRICT=1` |
 
 GitHub-managed (not in `.github/workflows/`):
@@ -238,8 +240,9 @@ Release regularly. One SemVer tag `vMAJOR.MINOR.PATCH` covers the whole product 
 
 **Procedure.** Claude makes a release only after Jozef approves the version. A tag push is outward-facing and permanent.
 
-1. Tag the verified commit on `main`: `git tag -a vX.Y.Z -m "vX.Y.Z"`, then `git push origin vX.Y.Z`.
-2. Create the GitHub release with notes from the commit range: `gh release create vX.Y.Z --generate-notes --verify-tag`. Edit the notes so that security fixes and breaking changes come first.
+1. In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - <date>` (security fixes and breaking changes first) and commit.
+2. Tag the verified commit on `main`: `git tag -a vX.Y.Z -m "vX.Y.Z"`, then `git push origin vX.Y.Z`.
+3. `.github/workflows/release.yml` creates the GitHub release with the CHANGELOG section as notes and attaches the release package (`tech-demo-vX.Y.Z.jar` with the SPA) and its `.sha256`. Check that the job is green. Deployment is a separate, manual step: `scripts/deploy/deploy.sh` ([`infra/azure/README.md`](infra/azure/README.md)).
 
 ## Dependency / lockfile constraints
 

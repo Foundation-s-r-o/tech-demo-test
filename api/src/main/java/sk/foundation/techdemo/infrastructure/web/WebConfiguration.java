@@ -17,21 +17,31 @@ public class WebConfiguration implements WebMvcConfigurer {
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
+		// The release JAR carries the SPA build under classpath:/static (Maven profile bundle-ui).
 		registry.addResourceHandler("/**")
-				.addResourceLocations("/static")
+				.addResourceLocations("classpath:/static/")
 				.resourceChain(true)
 				.addResolver(new PathResourceResolver() {
 
 					@Override
 					protected Resource getResource(String resourcePath, Resource location) throws IOException {
-						// Show index.html if no resource was found
-						if (!location.createRelative(resourcePath).exists()
-								&& !location.createRelative(resourcePath).isReadable()) {
-							return location.createRelative("index.html");
-						} else {
-							return location.createRelative(resourcePath);
+						Resource resource = location.createRelative(resourcePath);
+						if (resource.exists() && resource.isReadable()) {
+							return resource;
 						}
+						// SPA history fallback: a client-side route gets index.html. API and actuator
+						// paths never do, so that an unknown endpoint stays a 404.
+						if (isServerPath(resourcePath)) {
+							return null;
+						}
+						Resource index = location.createRelative("index.html");
+						return index.exists() ? index : null;
 					}
 				});
+	}
+
+	static boolean isServerPath(String resourcePath) {
+		return resourcePath.startsWith("api/") || resourcePath.startsWith("actuator/")
+				|| resourcePath.startsWith("v3/") || resourcePath.startsWith("swagger-ui/");
 	}
 }

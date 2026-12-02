@@ -358,4 +358,59 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<!-- Release package (TASKS.md task 56): one executable JAR with the SPA build under static/.
+		     Build the UI first: cd ui && APP_API_SERVER_URL=/ npm run build -->
+		<profile>
+			<id>bundle-ui</id>
+			<build>
+				<plugins>
+					<plugin>
+						<artifactId>maven-enforcer-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>require-ui-build</id>
+								<!-- After the copy: the rule rejects paths with "..", so it checks the copy. -->
+								<phase>prepare-package</phase>
+								<goals>
+									<goal>enforce</goal>
+								</goals>
+								<configuration>
+									<rules>
+										<requireFilesExist>
+											<files>
+												<file>${project.build.outputDirectory}/static/index.html</file>
+											</files>
+											<message>Build the UI first: cd ui &amp;&amp; APP_API_SERVER_URL=/ npm run build</message>
+										</requireFilesExist>
+									</rules>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<artifactId>maven-resources-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>bundle-ui</id>
+								<phase>process-resources</phase>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<configuration>
+									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+									<resources>
+										<resource>
+											<directory>${project.basedir}/../ui/dist</directory>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>

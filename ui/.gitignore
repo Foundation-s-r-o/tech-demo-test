@@ -7,6 +7,9 @@
 # smoke test artifacts
 /playwright-report-smoke/
 /playwright-report-storybook/
+/playwright-report-package/
+# Log files of the release JAR started by the package smoke (playwright.package.config.ts)
+/logs/
 
 # editors
 *.swp

@@ -43,6 +43,16 @@ To set or rotate a secret (the secrets officer group, activated through PIM):
 
 Rotation: every secret at least once a year, and at once on a suspected compromise. Rotating `national-id-enc-key` or `national-id-hmac-key` also needs a re-encryption of stored national IDs; that procedure is TASKS.md task 43. The previous version stays in the vault (soft delete, 90 days, purge protection), so a mistake can be rolled back with `az keyvault secret set-attributes` or by restoring the version.
 
+## Deploy and rollback
+
+Every release tag produces one package on the GitHub release: `tech-demo-vX.Y.Z.jar` (API and SPA) and `tech-demo-vX.Y.Z.jar.sha256` (`.github/workflows/release.yml`). The same package goes through every environment unchanged.
+
+1. Download both files from the release. Your public IP must be in `deploy_ip_ranges`.
+2. `scripts/deploy/deploy.sh <env> tech-demo-vX.Y.Z.jar https://<public host>`: verifies the checksum, deploys to the `staging` slot, waits for its health check, swaps staging and production, and checks production through Front Door.
+3. On a failure after the swap: `scripts/deploy/rollback.sh <env> https://<public host>` swaps back. The previous release stays in the staging slot until the next deployment.
+
+The database is never rolled back. A release must work on the schema of the next release (expand, then contract), so that a rollback needs no migration. The scripts document their own options.
+
 ## Disaster recovery
 
 Recovery is a cold rebuild: `terraform apply` into an empty resource group or region, then a point-in-time restore of PostgreSQL (`az postgres flexible-server restore`, or `geo-restore` into the paired region), then a deployment of the last release package (TASKS.md task 56). Backups are geo-redundant and kept for `backup_retention_days`. The restore rehearsal belongs to TASKS.md task 26.

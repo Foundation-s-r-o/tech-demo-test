@@ -135,6 +135,18 @@ resource "azurerm_linux_web_app_slot" "staging" {
       }
     }
 
+    # The staging slot also admits the release runner, so that deploy.sh can check its health
+    # before the swap. IP restrictions are slot settings: they do not move with a swap.
+    dynamic "ip_restriction" {
+      for_each = var.deploy_ip_ranges
+      content {
+        name       = "deploy-${ip_restriction.key}"
+        priority   = 200 + ip_restriction.key
+        action     = "Allow"
+        ip_address = ip_restriction.value
+      }
+    }
+
     # The deployment endpoint (SCM) is closed except for the release runner ranges.
     scm_ip_restriction_default_action = "Deny"
     dynamic "scm_ip_restriction" {

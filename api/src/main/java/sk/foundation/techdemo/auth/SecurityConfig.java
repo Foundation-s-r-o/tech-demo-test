@@ -2,8 +2,11 @@ package sk.foundation.techdemo.auth;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
@@ -139,6 +142,9 @@ public class SecurityConfig {
 						// Per-operation registry authorization is enforced by @PreAuthorize on the
 						// controllers (contract x-required-roles). Only infra paths are matched here.
 						.requestMatchers("/actuator/**").hasRole(SUPERVISOR)
+						// The SPA (index.html, bundle, client-side routes) is public: it holds no data and
+						// asks the API, which stays authenticated, for everything.
+						.requestMatchers(SecurityConfig::isSpaRequest).permitAll()
 						.anyRequest().authenticated())
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
@@ -163,5 +169,13 @@ public class SecurityConfig {
 						.permissionsPolicyHeader(policy -> policy
 								.policy("camera=(), geolocation=(), microphone=()")));
 		return http.build();
+	}
+
+	/** A GET outside the server paths: a static SPA file or a client-side route. */
+	static boolean isSpaRequest(HttpServletRequest request) {
+		String path = request.getRequestURI().substring(request.getContextPath().length());
+		return HttpMethod.GET.matches(request.getMethod())
+				&& !path.startsWith("/api/") && !path.equals("/api")
+				&& !path.startsWith("/actuator") && !path.startsWith("/v3/") && !path.startsWith("/swagger-ui");
 	}
 }

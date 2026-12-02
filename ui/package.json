@@ -27,6 +27,7 @@
     "build-storybook": "storybook build",
     "smoke": "playwright test --config=playwright.smoke.config.ts",
     "smoke:storybook": "playwright test --config=playwright.storybook.config.ts",
+    "smoke:package": "playwright test --config=playwright.package.config.ts",
     "generate-openapi-services": "openapi-generator-cli generate -i api-docs.json -g typescript-axios -o src/api/generated --additional-properties=useSingleRequestParameter=true,stringEnums=true,supportsES6=true --global-property=apiDocs=false,modelDocs=false"
   },
   "keywords": [],
