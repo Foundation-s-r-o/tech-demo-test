@@ -297,7 +297,7 @@ their exact fields are part of the [OpenAPI contract](#http-surface).
   as **RFC 7807 `application/problem+json`** ([ADR-0012](./ADR/0012-rfc7807-error-contract.md)):
   `ConflictException`→409, `EntityNotFound`→404, `DataIntegrityViolationException`→400
   (generic, no SQL internals), auth→401/403.
-- `db/` — the two entity bases every JPA entity extends: `IdentifiableEntity`
+- `db/` — `ProdDatasourceGuard` (a `prod` start without an external datasource fails before Flyway runs), and the two entity bases every JPA entity extends: `IdentifiableEntity`
   (surrogate id) and `NaturalKeyEntity` (natural-key tables).
 - `crypto/` — `NationalIdCryptoService` (AES-GCM encryption + HMAC lookup key,
   Bouncy Castle; dev keys under `local`/`it`, see [`SECURITY.md`](../SECURITY.md)).

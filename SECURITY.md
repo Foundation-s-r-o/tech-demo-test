@@ -169,7 +169,7 @@ database-backed login must be used temporarily:
    do not pass the plaintext through an image build argument, migration, repository file, or log.
 4. Disable or remove the provisioning job after success and require password rotation plus MFA
    (native Spring Security 7 MFA, or at the external IdP if one is adopted) as soon as feasible.
-5. Start with the `prod` profile and set `APP_ALLOWED_ORIGINS` to exact HTTPS origins.
+5. Start with the `prod` profile and set `APP_ALLOWED_ORIGINS` to exact HTTPS origins, plus `APP_DATASOURCE_URL`, `APP_DATASOURCE_USERNAME` and `APP_DATASOURCE_PASSWORD`. Until the PostgreSQL profile exists (TASKS.md task 6), `prod` refuses to start: it rejects the embedded H2 database and blank datasource credentials.
 
 The repository intentionally does not provide a generic production bootstrap script because such
 a script would become a reusable privileged credential path without a defined deployment platform.
@@ -212,7 +212,7 @@ deferred for this demo/template until a deployment target exists.
 | Work | Goal |
 | --- | --- |
 | MFA / stronger identity | Add Spring Security MFA or an external IdP before real users rely on the service. |
-| PostgreSQL | Add a production database profile and restore database-native controls that H2 cannot enforce. |
+| PostgreSQL | Add a production database profile and restore database-native controls that H2 cannot enforce ([ADR-0013](docs/ADR/0013-postgresql-migration-topology.md)). Until then the `prod` profile fails at startup. |
 | Secret management | Supply production keys and credentials from a vault, cloud KMS, or deployment-owned secret manager. |
 | TLS termination | Run only behind a defined HTTPS boundary; the `prod` profile already marks the session cookie Secure. |
 | Full observability | Add OTel/Prometheus/Loki/Grafana only when those assets are supported runtime, not local demo weight. |
