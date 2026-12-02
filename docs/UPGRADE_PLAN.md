@@ -55,7 +55,6 @@ corresponding task in `TASKS.md` is selected.
 | 5 | TLS and deployment packaging | Define the runtime platform, TLS termination, and packaging after a threat model exists. |
 | 6 | Full observability stack | Add OTel/Prometheus/Loki/Grafana only when it becomes supported runtime, not as local default weight. |
 | 7 | Coverage ratchet | Raise the backend coverage floor toward the Sonar target as the business surface grows. |
-| 8 | Dependency cleanup | Remove vestigial packages such as `@types/react-bootstrap` when lint/build verification confirms they are unused. |
 
 ## Constraints
 

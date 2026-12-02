@@ -187,7 +187,7 @@ a script would become a reusable privileged credential path without a defined de
 | Flyway | portable ANSI SQL migrations | H2 today, PostgreSQL tomorrow |
 | H2 | file-mode (`./data/`, gitignored) | local development DB |
 | React | **19.2.x** | classic JSX transform |
-| Node | **LTS** | minimum enforced via `ui/package.json` `engines` |
+| Node | **LTS** | minimum declared in `ui/package.json` `engines` (npm only warns; TASKS.md task 73 batch D adds `engine-strict`) |
 | Bundler | webpack 5 | sass-loader 17, modern Sass API |
 
 ## Known residual gaps
