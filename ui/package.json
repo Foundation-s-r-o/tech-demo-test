@@ -6,7 +6,7 @@
   "private": true,
   "engines": {
     "npm": ">=9.6.7",
-    "node": ">=22.11.0"
+    "node": ">=24"
   },
   "browserslist": [
     "chrome >= 64",
@@ -101,7 +101,7 @@
     "@storybook/addon-docs": "11.0.0",
     "@storybook/addon-links": "11.0.0",
     "@storybook/react-webpack5": "11.0.0",
-    "@types/node": "^22.19.20",
+    "@types/node": "^24.19.4",
     "@typescript-eslint/eslint-plugin": "^8.46.2",
     "@typescript-eslint/parser": "^8.46.2",
     "autoprefixer": "^10.7.1",
