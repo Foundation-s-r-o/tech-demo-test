@@ -149,8 +149,8 @@ disk or via the HTML reports. The `*.log` files, `test-results/`, and report dir
 - **OpenAPI contract**: after changing controllers/DTOs, refresh the contract — start the API
   (`local` profile), save `http://localhost:8082/v3/api-docs` over `ui/api-docs.json`, run
   `npm run generate-openapi-services`, and commit both. `test_openapi.spec.ts` (E2E) and the
-  doctor drift step fail otherwise. springdoc emits OpenAPI 3.0 (`springdoc.api-docs.version`)
-  because the pinned generator CLI 6.0.1 cannot parse 3.1 — bump both together.
+  doctor drift step fail otherwise. springdoc emits OpenAPI 3.0 (`springdoc.api-docs.version`; the
+  reason is in `application.properties`).
 
 ### PDF output
 

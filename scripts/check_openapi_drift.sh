@@ -9,7 +9,8 @@ trap 'rm -rf "$tmp_gen"' EXIT
 
 cd "$project_root/ui"
 npx openapi-generator-cli generate -i api-docs.json -g typescript-axios -o "$tmp_gen" \
-  --additional-properties=useSingleRequestParameter=true,stringEnums=true,supportsES6=true >/dev/null
+  --additional-properties=useSingleRequestParameter=true,stringEnums=true,supportsES6=true \
+  --global-property=apiDocs=false,modelDocs=false >/dev/null
 # .openapi-generator/ is bookkeeping metadata. Its file list differs between a fresh directory
 # and in-place generation. Only the emitted client code matters.
 if ! diff -r --exclude=.openapi-generator "$tmp_gen" src/api/generated; then

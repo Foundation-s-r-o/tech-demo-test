@@ -13,2023 +13,384 @@
  */
 
 
-import { Configuration } from './configuration';
-import globalAxios, { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios';
+import type { Configuration } from './configuration';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
+import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from './common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from './common';
+import type { RequestArgs } from './base';
 // @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError } from './base';
+import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
-/**
- * 
- * @export
- * @interface AccessLogEntryDTO
- */
 export interface AccessLogEntryDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof AccessLogEntryDTO
-     */
     'accessId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'accessedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'actor'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'purpose'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'legalBasis'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'fields'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AccessLogEntryDTO
-     */
     'requestId'?: string;
 }
-/**
- * 
- * @export
- * @interface AddressRequestDTO
- */
 export interface AddressRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'street'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'houseNumber'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'postalCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'municipalityCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'municipalityPartCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'countryCode': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'foreignAddress'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'addressType': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'validFrom': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressRequestDTO
-     */
     'changeReason'?: string;
 }
-/**
- * 
- * @export
- * @interface AddressResponseDTO
- */
 export interface AddressResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof AddressResponseDTO
-     */
     'personAddressId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'addressType'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'street'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'houseNumber'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'postalCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'municipalityCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'municipalityPartCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'countryCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'foreignAddress'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'validFrom'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AddressResponseDTO
-     */
     'supersededAt'?: string;
 }
-/**
- * 
- * @export
- * @interface AgencyPersonDTO
- */
 export interface AgencyPersonDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'uid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'givenNames'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'familyName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'dateOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'sex'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyPersonDTO
-     */
     'existenceStatusCode'?: string;
-    /**
-     * 
-     * @type {AddressResponseDTO}
-     * @memberof AgencyPersonDTO
-     */
     'permanentAddress'?: AddressResponseDTO;
 }
-/**
- * 
- * @export
- * @interface AuditEventDTO
- */
 export interface AuditEventDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof AuditEventDTO
-     */
     'auditId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'eventTime'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'actor'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'dbRole'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'action'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'schemaName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'tableName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'requestId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'legalBasis'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditEventDTO
-     */
     'rowHash'?: string;
 }
-/**
- * 
- * @export
- * @interface BirthRequestDTO
- */
 export interface BirthRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'officeCode': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthRequestDTO
-     */
     'bookYear': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthRequestDTO
-     */
     'entryNo': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'childUid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'dateOfBirth': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'timeOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'facility'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthRequestDTO
-     */
     'multipleBirthOrder'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'motherUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'fatherUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthRequestDTO
-     */
     'amendmentReason'?: string;
 }
-/**
- * 
- * @export
- * @interface BirthResponseDTO
- */
 export interface BirthResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'recordId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'officeCode'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthResponseDTO
-     */
     'bookYear'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthResponseDTO
-     */
     'entryNo'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'childUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'dateOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'timeOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'facility'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof BirthResponseDTO
-     */
     'multipleBirthOrder'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'motherUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'fatherUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'recordedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'supersededAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'supersedesId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'amendmentReason'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthResponseDTO
-     */
     'approvedBy'?: string;
 }
-/**
- * 
- * @export
- * @interface ChainVerificationResult
- */
 export interface ChainVerificationResult {
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ChainVerificationResult
-     */
     'intact'?: boolean;
-    /**
-     * 
-     * @type {number}
-     * @memberof ChainVerificationResult
-     */
     'entriesChecked'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof ChainVerificationResult
-     */
     'firstBrokenId'?: number;
 }
-/**
- * 
- * @export
- * @interface CodelistItemDTO
- */
 export interface CodelistItemDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof CodelistItemDTO
-     */
     'code'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CodelistItemDTO
-     */
     'name'?: string;
 }
-/**
- * 
- * @export
- * @interface ConsentCreateRequestDTO
- */
 export interface ConsentCreateRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentCreateRequestDTO
-     */
     'personUid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentCreateRequestDTO
-     */
     'purpose': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentCreateRequestDTO
-     */
     'givenVia': string;
 }
-/**
- * 
- * @export
- * @interface ConsentResponseDTO
- */
 export interface ConsentResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof ConsentResponseDTO
-     */
     'consentId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentResponseDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentResponseDTO
-     */
     'purpose'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentResponseDTO
-     */
     'givenAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentResponseDTO
-     */
     'givenVia'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ConsentResponseDTO
-     */
     'withdrawnAt'?: string;
 }
-/**
- * 
- * @export
- * @interface CsrfToken
- */
 export interface CsrfToken {
-    /**
-     * 
-     * @type {string}
-     * @memberof CsrfToken
-     */
     'headerName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CsrfToken
-     */
-    'token'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CsrfToken
-     */
     'parameterName'?: string;
+    'token'?: string;
 }
-/**
- * 
- * @export
- * @interface DeathRequestDTO
- */
 export interface DeathRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'officeCode': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof DeathRequestDTO
-     */
     'bookYear': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof DeathRequestDTO
-     */
     'entryNo': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'personUid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'dateOfDeath'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'dateFound'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof DeathRequestDTO
-     */
     'declaredByCourt'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'courtCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'courtReference'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathRequestDTO
-     */
     'amendmentReason'?: string;
 }
-/**
- * 
- * @export
- * @interface DeathResponseDTO
- */
 export interface DeathResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'recordId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'officeCode'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof DeathResponseDTO
-     */
     'bookYear'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof DeathResponseDTO
-     */
     'entryNo'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'dateOfDeath'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'dateFound'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof DeathResponseDTO
-     */
     'declaredByCourt'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'courtCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'courtReference'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'recordedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'supersededAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'supersedesId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'amendmentReason'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathResponseDTO
-     */
     'approvedBy'?: string;
 }
-/**
- * 
- * @export
- * @interface DetailResponseDTO
- */
 export interface DetailResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof DetailResponseDTO
-     */
     'detailId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'givenNames'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'familyName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'birthSurname'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'sex'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'dateOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'dateOfBirthPrecision'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'placeOfBirthMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'placeOfBirthForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'citizenship'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'maritalStatusCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'existenceStatusCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'titlesBefore'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'titlesAfter'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'validFrom'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'recordedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DetailResponseDTO
-     */
     'supersededAt'?: string;
 }
-/**
- * 
- * @export
- * @interface DisclosureCreateRequestDTO
- */
 export interface DisclosureCreateRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureCreateRequestDTO
-     */
     'personUid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureCreateRequestDTO
-     */
     'recipient': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureCreateRequestDTO
-     */
     'recipientType': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureCreateRequestDTO
-     */
     'legalBasis': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureCreateRequestDTO
-     */
     'disclosedFields': string;
 }
-/**
- * 
- * @export
- * @interface DisclosureResponseDTO
- */
 export interface DisclosureResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof DisclosureResponseDTO
-     */
     'disclosureId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'recipient'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'recipientType'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'legalBasis'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'disclosedFields'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'disclosedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DisclosureResponseDTO
-     */
     'disclosedBy'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof DisclosureResponseDTO
-     */
     'dsrRequestId'?: number;
 }
-/**
- * 
- * @export
- * @interface DissolutionRequestDTO
- */
 export interface DissolutionRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DissolutionRequestDTO
-     */
     'dissolutionType': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DissolutionRequestDTO
-     */
     'effectiveDate': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DissolutionRequestDTO
-     */
     'courtCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DissolutionRequestDTO
-     */
     'courtReference'?: string;
 }
-/**
- * 
- * @export
- * @interface DsrCreateRequestDTO
- */
 export interface DsrCreateRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrCreateRequestDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrCreateRequestDTO
-     */
     'requesterRef': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrCreateRequestDTO
-     */
     'requestType': string;
 }
-/**
- * 
- * @export
- * @interface DsrResponseDTO
- */
 export interface DsrResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof DsrResponseDTO
-     */
     'requestId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'personUid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'requesterRef'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'requestType'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'receivedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'dueAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'status'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'handledBy'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'resolvedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrResponseDTO
-     */
     'resolution'?: string;
 }
-/**
- * 
- * @export
- * @interface DsrUpdateRequestDTO
- */
 export interface DsrUpdateRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrUpdateRequestDTO
-     */
     'status': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DsrUpdateRequestDTO
-     */
     'resolution'?: string;
 }
-/**
- * 
- * @export
- * @interface ExportResponseDTO
- */
 export interface ExportResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof ExportResponseDTO
-     */
     'uid'?: string;
-    /**
-     * 
-     * @type {PersonCompositeResponseDTO}
-     * @memberof ExportResponseDTO
-     */
     'person'?: PersonCompositeResponseDTO;
-    /**
-     * 
-     * @type {Array<DetailResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'detailHistory'?: Array<DetailResponseDTO>;
-    /**
-     * 
-     * @type {Array<AddressResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'addressHistory'?: Array<AddressResponseDTO>;
-    /**
-     * 
-     * @type {Array<ReligionResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'religionHistory'?: Array<ReligionResponseDTO>;
-    /**
-     * 
-     * @type {Array<BirthResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'births'?: Array<BirthResponseDTO>;
-    /**
-     * 
-     * @type {Array<MarriageResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'marriages'?: Array<MarriageResponseDTO>;
-    /**
-     * 
-     * @type {Array<DeathResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'deaths'?: Array<DeathResponseDTO>;
-    /**
-     * 
-     * @type {Array<ConsentResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'consents'?: Array<ConsentResponseDTO>;
-    /**
-     * 
-     * @type {Array<DisclosureResponseDTO>}
-     * @memberof ExportResponseDTO
-     */
     'disclosures'?: Array<DisclosureResponseDTO>;
-    /**
-     * 
-     * @type {Array<AccessLogEntryDTO>}
-     * @memberof ExportResponseDTO
-     */
     'accessLog'?: Array<AccessLogEntryDTO>;
 }
-/**
- * 
- * @export
- * @interface LoginRequestDTO
- */
 export interface LoginRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginRequestDTO
-     */
     'username'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof LoginRequestDTO
-     */
     'password'?: string;
 }
-/**
- * 
- * @export
- * @interface MarriageRequestDTO
- */
 export interface MarriageRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'officeCode': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof MarriageRequestDTO
-     */
     'bookYear': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MarriageRequestDTO
-     */
     'entryNo': number;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'spouse1Uid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'spouse2Uid': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'marriageDate': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'marriageForm': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'officiant'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'witness1Name'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'witness2Name'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'surnameAgreement'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageRequestDTO
-     */
     'amendmentReason'?: string;
 }
-/**
- * 
- * @export
- * @interface MarriageResponseDTO
- */
 export interface MarriageResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'recordId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'officeCode'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof MarriageResponseDTO
-     */
     'bookYear'?: number;
-    /**
-     * 
-     * @type {number}
-     * @memberof MarriageResponseDTO
-     */
     'entryNo'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'spouse1Uid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'spouse2Uid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'marriageDate'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'placeMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'placeForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'marriageForm'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'officiant'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'witness1Name'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'witness2Name'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'surnameAgreement'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'recordedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'supersededAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'supersedesId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'amendmentReason'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageResponseDTO
-     */
     'approvedBy'?: string;
 }
-/**
- * 
- * @export
- * @interface MedicalRequestDTO
- */
 export interface MedicalRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalRequestDTO
-     */
     'causeOfDeathIcd10'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof MedicalRequestDTO
-     */
     'autopsyPerformed'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalRequestDTO
-     */
     'certifiedBy'?: string;
 }
-/**
- * 
- * @export
- * @interface MedicalResponseDTO
- */
 export interface MedicalResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalResponseDTO
-     */
     'deathRecordId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalResponseDTO
-     */
     'causeOfDeathIcd10'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof MedicalResponseDTO
-     */
     'autopsyPerformed'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalResponseDTO
-     */
     'certifiedBy'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof MedicalResponseDTO
-     */
     'recordedAt'?: string;
 }
-/**
- * 
- * @export
- * @interface PagedResultResponseDTOPersonSummaryDTO
- */
 export interface PagedResultResponseDTOPersonSummaryDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof PagedResultResponseDTOPersonSummaryDTO
-     */
     'totalElements'?: number;
-    /**
-     * 
-     * @type {Array<PersonSummaryDTO>}
-     * @memberof PagedResultResponseDTOPersonSummaryDTO
-     */
     'elements'?: Array<PersonSummaryDTO>;
 }
-/**
- * 
- * @export
- * @interface PersonCompositeResponseDTO
- */
 export interface PersonCompositeResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCompositeResponseDTO
-     */
     'uid'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof PersonCompositeResponseDTO
-     */
     'deceased'?: boolean;
-    /**
-     * 
-     * @type {DetailResponseDTO}
-     * @memberof PersonCompositeResponseDTO
-     */
     'detail'?: DetailResponseDTO;
-    /**
-     * 
-     * @type {Array<AddressResponseDTO>}
-     * @memberof PersonCompositeResponseDTO
-     */
     'addresses'?: Array<AddressResponseDTO>;
 }
-/**
- * 
- * @export
- * @interface PersonCreateRequestDTO
- */
 export interface PersonCreateRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'nationalId'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'givenNames': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'familyName': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'birthSurname'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'sex': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'dateOfBirth': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'dateOfBirthPrecision'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'placeOfBirthMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'placeOfBirthForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'citizenship': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'maritalStatusCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'titlesBefore'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'titlesAfter'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonCreateRequestDTO
-     */
     'validFrom'?: string;
 }
-/**
- * 
- * @export
- * @interface PersonDetailRequestDTO
- */
 export interface PersonDetailRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'givenNames': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'familyName': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'birthSurname'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'sex': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'dateOfBirth': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'dateOfBirthPrecision'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'placeOfBirthMunicipality'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'placeOfBirthForeign'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'citizenship': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'maritalStatusCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'existenceStatusCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'titlesBefore'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'titlesAfter'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'validFrom': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonDetailRequestDTO
-     */
     'changeReason'?: string;
 }
-/**
- * 
- * @export
- * @interface PersonSummaryDTO
- */
 export interface PersonSummaryDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonSummaryDTO
-     */
     'uid'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonSummaryDTO
-     */
     'givenNames'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonSummaryDTO
-     */
     'familyName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonSummaryDTO
-     */
     'dateOfBirth'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonSummaryDTO
-     */
     'sex'?: string;
 }
-/**
- * 
- * @export
- * @interface RecordIdResponseDTO
- */
 export interface RecordIdResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof RecordIdResponseDTO
-     */
     'recordId'?: string;
 }
-/**
- * 
- * @export
- * @interface ReligionRequestDTO
- */
 export interface ReligionRequestDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'religionCode': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'legalBasis': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'validFrom': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'changeReason'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'consentPurpose'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionRequestDTO
-     */
     'consentGivenVia'?: string;
 }
-/**
- * 
- * @export
- * @interface ReligionResponseDTO
- */
 export interface ReligionResponseDTO {
-    /**
-     * 
-     * @type {number}
-     * @memberof ReligionResponseDTO
-     */
     'personReligionId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionResponseDTO
-     */
     'religionCode'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionResponseDTO
-     */
     'legalBasis'?: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof ReligionResponseDTO
-     */
     'consentId'?: number;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionResponseDTO
-     */
     'validFrom'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionResponseDTO
-     */
     'validTo'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ReligionResponseDTO
-     */
     'supersededAt'?: string;
 }
-/**
- * 
- * @export
- * @interface UidResponseDTO
- */
 export interface UidResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof UidResponseDTO
-     */
     'uid'?: string;
 }
-/**
- * 
- * @export
- * @interface UserResponseDTO
- */
 export interface UserResponseDTO {
-    /**
-     * 
-     * @type {string}
-     * @memberof UserResponseDTO
-     */
     'firstName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UserResponseDTO
-     */
     'lastName'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UserResponseDTO
-     */
     'username'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UserResponseDTO
-     */
     'role'?: string;
 }
 
 /**
  * AgencyControllerApi - axios parameter creator
- * @export
  */
 export const AgencyControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -2041,13 +402,13 @@ export const AgencyControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPerson1: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getPerson1: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('getPerson1', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getPerson1', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/agency/persons/{uid}`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2059,16 +420,14 @@ export const AgencyControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2083,7 +442,6 @@ export const AgencyControllerApiAxiosParamCreator = function (configuration?: Co
 
 /**
  * AgencyControllerApi - functional programming interface
- * @export
  */
 export const AgencyControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AgencyControllerApiAxiosParamCreator(configuration)
@@ -2096,67 +454,46 @@ export const AgencyControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getPerson1(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AgencyPersonDTO>> {
+        async getPerson1(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AgencyPersonDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getPerson1(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AgencyControllerApi.getPerson1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AgencyControllerApi - factory interface
- * @export
  */
 export const AgencyControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AgencyControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {AgencyControllerApiGetPerson1Request} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPerson1(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<AgencyPersonDTO> {
-            return localVarFp.getPerson1(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getPerson1(requestParameters: AgencyControllerApiGetPerson1Request, options?: RawAxiosRequestConfig): AxiosPromise<AgencyPersonDTO> {
+            return localVarFp.getPerson1(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for getPerson1 operation in AgencyControllerApi.
- * @export
- * @interface AgencyControllerApiGetPerson1Request
  */
 export interface AgencyControllerApiGetPerson1Request {
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyControllerApiGetPerson1
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyControllerApiGetPerson1
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof AgencyControllerApiGetPerson1
-     */
     readonly xRequestId?: string
 }
 
 /**
  * AgencyControllerApi - object-oriented interface
- * @export
- * @class AgencyControllerApi
- * @extends {BaseAPI}
  */
 export class AgencyControllerApi extends BaseAPI {
     /**
@@ -2164,17 +501,16 @@ export class AgencyControllerApi extends BaseAPI {
      * @param {AgencyControllerApiGetPerson1Request} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AgencyControllerApi
      */
-    public getPerson1(requestParameters: AgencyControllerApiGetPerson1Request, options?: AxiosRequestConfig) {
+    public getPerson1(requestParameters: AgencyControllerApiGetPerson1Request, options?: RawAxiosRequestConfig) {
         return AgencyControllerApiFp(this.configuration).getPerson1(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * AuditControllerApi - axios parameter creator
- * @export
  */
 export const AuditControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -2184,7 +520,7 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        auditAccessLog: async (personUid: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        auditAccessLog: async (personUid: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'personUid' is not null or undefined
             assertParamExists('auditAccessLog', 'personUid', personUid)
             const localVarPath = `/api/audit/access-log`;
@@ -2203,8 +539,8 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
                 localVarQueryParameter['personUid'] = personUid;
             }
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2219,7 +555,7 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        chainVerification: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        chainVerification: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/audit/chain/verification`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2232,8 +568,8 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2248,7 +584,7 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        events: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        events: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/audit/events`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2261,8 +597,8 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2277,7 +613,6 @@ export const AuditControllerApiAxiosParamCreator = function (configuration?: Con
 
 /**
  * AuditControllerApi - functional programming interface
- * @export
  */
 export const AuditControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AuditControllerApiAxiosParamCreator(configuration)
@@ -2288,53 +623,58 @@ export const AuditControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async auditAccessLog(personUid: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AccessLogEntryDTO>>> {
+        async auditAccessLog(personUid: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AccessLogEntryDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.auditAccessLog(personUid, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuditControllerApi.auditAccessLog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async chainVerification(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ChainVerificationResult>> {
+        async chainVerification(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ChainVerificationResult>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.chainVerification(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuditControllerApi.chainVerification']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async events(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AuditEventDTO>>> {
+        async events(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AuditEventDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.events(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuditControllerApi.events']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AuditControllerApi - factory interface
- * @export
  */
 export const AuditControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AuditControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} personUid 
+         * @param {AuditControllerApiAuditAccessLogRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        auditAccessLog(personUid: string, options?: any): AxiosPromise<Array<AccessLogEntryDTO>> {
-            return localVarFp.auditAccessLog(personUid, options).then((request) => request(axios, basePath));
+        auditAccessLog(requestParameters: AuditControllerApiAuditAccessLogRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<AccessLogEntryDTO>> {
+            return localVarFp.auditAccessLog(requestParameters.personUid, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        chainVerification(options?: any): AxiosPromise<ChainVerificationResult> {
+        chainVerification(options?: RawAxiosRequestConfig): AxiosPromise<ChainVerificationResult> {
             return localVarFp.chainVerification(options).then((request) => request(axios, basePath));
         },
         /**
@@ -2342,7 +682,7 @@ export const AuditControllerApiFactory = function (configuration?: Configuration
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        events(options?: any): AxiosPromise<Array<AuditEventDTO>> {
+        events(options?: RawAxiosRequestConfig): AxiosPromise<Array<AuditEventDTO>> {
             return localVarFp.events(options).then((request) => request(axios, basePath));
         },
     };
@@ -2350,23 +690,13 @@ export const AuditControllerApiFactory = function (configuration?: Configuration
 
 /**
  * Request parameters for auditAccessLog operation in AuditControllerApi.
- * @export
- * @interface AuditControllerApiAuditAccessLogRequest
  */
 export interface AuditControllerApiAuditAccessLogRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof AuditControllerApiAuditAccessLog
-     */
     readonly personUid: string
 }
 
 /**
  * AuditControllerApi - object-oriented interface
- * @export
- * @class AuditControllerApi
- * @extends {BaseAPI}
  */
 export class AuditControllerApi extends BaseAPI {
     /**
@@ -2374,9 +704,8 @@ export class AuditControllerApi extends BaseAPI {
      * @param {AuditControllerApiAuditAccessLogRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuditControllerApi
      */
-    public auditAccessLog(requestParameters: AuditControllerApiAuditAccessLogRequest, options?: AxiosRequestConfig) {
+    public auditAccessLog(requestParameters: AuditControllerApiAuditAccessLogRequest, options?: RawAxiosRequestConfig) {
         return AuditControllerApiFp(this.configuration).auditAccessLog(requestParameters.personUid, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2384,9 +713,8 @@ export class AuditControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuditControllerApi
      */
-    public chainVerification(options?: AxiosRequestConfig) {
+    public chainVerification(options?: RawAxiosRequestConfig) {
         return AuditControllerApiFp(this.configuration).chainVerification(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2394,17 +722,16 @@ export class AuditControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuditControllerApi
      */
-    public events(options?: AxiosRequestConfig) {
+    public events(options?: RawAxiosRequestConfig) {
         return AuditControllerApiFp(this.configuration).events(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * AuthControllerApi - axios parameter creator
- * @export
  */
 export const AuthControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -2414,7 +741,7 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        csrf: async (csrfToken: CsrfToken, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        csrf: async (csrfToken: CsrfToken, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'csrfToken' is not null or undefined
             assertParamExists('csrf', 'csrfToken', csrfToken)
             const localVarPath = `/api/auth/csrf`;
@@ -2430,11 +757,17 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarQueryParameter = {} as any;
 
             if (csrfToken !== undefined) {
-                localVarQueryParameter['csrfToken'] = csrfToken;
+                if (typeof csrfToken === 'object' && csrfToken !== null && !Array.isArray(csrfToken)) {
+                    for (const [key, value] of Object.entries(csrfToken)) {
+                        localVarQueryParameter[key] = value;
+                    }
+                } else {
+                    localVarQueryParameter['csrfToken'] = csrfToken;
+                }
             }
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2449,7 +782,7 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        currentUser: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        currentUser: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/auth/currentuser`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2462,8 +795,8 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2479,7 +812,7 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        login: async (loginRequestDTO: LoginRequestDTO, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        login: async (loginRequestDTO: LoginRequestDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'loginRequestDTO' is not null or undefined
             assertParamExists('login', 'loginRequestDTO', loginRequestDTO)
             const localVarPath = `/api/auth/login`;
@@ -2494,9 +827,8 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -2513,7 +845,7 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        logout: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        logout: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/auth/logout`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2527,7 +859,6 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarQueryParameter = {} as any;
 
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2542,7 +873,6 @@ export const AuthControllerApiAxiosParamCreator = function (configuration?: Conf
 
 /**
  * AuthControllerApi - functional programming interface
- * @export
  */
 export const AuthControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AuthControllerApiAxiosParamCreator(configuration)
@@ -2553,18 +883,22 @@ export const AuthControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async csrf(csrfToken: CsrfToken, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CsrfToken>> {
+        async csrf(csrfToken: CsrfToken, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CsrfToken>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.csrf(csrfToken, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthControllerApi.csrf']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async currentUser(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserResponseDTO>> {
+        async currentUser(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.currentUser(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthControllerApi.currentUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2572,61 +906,64 @@ export const AuthControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async login(loginRequestDTO: LoginRequestDTO, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserResponseDTO>> {
+        async login(loginRequestDTO: LoginRequestDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.login(loginRequestDTO, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthControllerApi.login']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async logout(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async logout(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.logout(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthControllerApi.logout']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * AuthControllerApi - factory interface
- * @export
  */
 export const AuthControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AuthControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {CsrfToken} csrfToken 
+         * @param {AuthControllerApiCsrfRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        csrf(csrfToken: CsrfToken, options?: any): AxiosPromise<CsrfToken> {
-            return localVarFp.csrf(csrfToken, options).then((request) => request(axios, basePath));
+        csrf(requestParameters: AuthControllerApiCsrfRequest, options?: RawAxiosRequestConfig): AxiosPromise<CsrfToken> {
+            return localVarFp.csrf(requestParameters.csrfToken, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        currentUser(options?: any): AxiosPromise<UserResponseDTO> {
+        currentUser(options?: RawAxiosRequestConfig): AxiosPromise<UserResponseDTO> {
             return localVarFp.currentUser(options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {LoginRequestDTO} loginRequestDTO 
+         * @param {AuthControllerApiLoginRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        login(loginRequestDTO: LoginRequestDTO, options?: any): AxiosPromise<UserResponseDTO> {
-            return localVarFp.login(loginRequestDTO, options).then((request) => request(axios, basePath));
+        login(requestParameters: AuthControllerApiLoginRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserResponseDTO> {
+            return localVarFp.login(requestParameters.loginRequestDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        logout(options?: any): AxiosPromise<void> {
+        logout(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.logout(options).then((request) => request(axios, basePath));
         },
     };
@@ -2634,37 +971,20 @@ export const AuthControllerApiFactory = function (configuration?: Configuration,
 
 /**
  * Request parameters for csrf operation in AuthControllerApi.
- * @export
- * @interface AuthControllerApiCsrfRequest
  */
 export interface AuthControllerApiCsrfRequest {
-    /**
-     * 
-     * @type {CsrfToken}
-     * @memberof AuthControllerApiCsrf
-     */
     readonly csrfToken: CsrfToken
 }
 
 /**
  * Request parameters for login operation in AuthControllerApi.
- * @export
- * @interface AuthControllerApiLoginRequest
  */
 export interface AuthControllerApiLoginRequest {
-    /**
-     * 
-     * @type {LoginRequestDTO}
-     * @memberof AuthControllerApiLogin
-     */
     readonly loginRequestDTO: LoginRequestDTO
 }
 
 /**
  * AuthControllerApi - object-oriented interface
- * @export
- * @class AuthControllerApi
- * @extends {BaseAPI}
  */
 export class AuthControllerApi extends BaseAPI {
     /**
@@ -2672,9 +992,8 @@ export class AuthControllerApi extends BaseAPI {
      * @param {AuthControllerApiCsrfRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthControllerApi
      */
-    public csrf(requestParameters: AuthControllerApiCsrfRequest, options?: AxiosRequestConfig) {
+    public csrf(requestParameters: AuthControllerApiCsrfRequest, options?: RawAxiosRequestConfig) {
         return AuthControllerApiFp(this.configuration).csrf(requestParameters.csrfToken, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2682,9 +1001,8 @@ export class AuthControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthControllerApi
      */
-    public currentUser(options?: AxiosRequestConfig) {
+    public currentUser(options?: RawAxiosRequestConfig) {
         return AuthControllerApiFp(this.configuration).currentUser(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2693,9 +1011,8 @@ export class AuthControllerApi extends BaseAPI {
      * @param {AuthControllerApiLoginRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthControllerApi
      */
-    public login(requestParameters: AuthControllerApiLoginRequest, options?: AxiosRequestConfig) {
+    public login(requestParameters: AuthControllerApiLoginRequest, options?: RawAxiosRequestConfig) {
         return AuthControllerApiFp(this.configuration).login(requestParameters.loginRequestDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -2703,17 +1020,16 @@ export class AuthControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof AuthControllerApi
      */
-    public logout(options?: AxiosRequestConfig) {
+    public logout(options?: RawAxiosRequestConfig) {
         return AuthControllerApiFp(this.configuration).logout(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * BirthControllerApi - axios parameter creator
- * @export
  */
 export const BirthControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -2725,13 +1041,13 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendBirth: async (id: string, birthRequestDTO: BirthRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        amendBirth: async (id: string, birthRequestDTO: BirthRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('amendBirth', 'id', id)
             // verify required parameter 'birthRequestDTO' is not null or undefined
             assertParamExists('amendBirth', 'birthRequestDTO', birthRequestDTO)
             const localVarPath = `/api/births/{id}/amendments`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2743,14 +1059,12 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2769,13 +1083,13 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getBirth: async (id: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getBirth: async (id: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getBirth', 'id', id)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getBirth', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/births/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2787,16 +1101,14 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2813,7 +1125,7 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerBirth: async (birthRequestDTO: BirthRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        registerBirth: async (birthRequestDTO: BirthRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'birthRequestDTO' is not null or undefined
             assertParamExists('registerBirth', 'birthRequestDTO', birthRequestDTO)
             const localVarPath = `/api/births`;
@@ -2828,14 +1140,12 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -2851,7 +1161,6 @@ export const BirthControllerApiAxiosParamCreator = function (configuration?: Con
 
 /**
  * BirthControllerApi - functional programming interface
- * @export
  */
 export const BirthControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = BirthControllerApiAxiosParamCreator(configuration)
@@ -2864,9 +1173,11 @@ export const BirthControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async amendBirth(id: string, birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async amendBirth(id: string, birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.amendBirth(id, birthRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BirthControllerApi.amendBirth']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2876,9 +1187,11 @@ export const BirthControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getBirth(id: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BirthResponseDTO>> {
+        async getBirth(id: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BirthResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getBirth(id, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BirthControllerApi.getBirth']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -2887,137 +1200,84 @@ export const BirthControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async registerBirth(birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async registerBirth(birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.registerBirth(birthRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BirthControllerApi.registerBirth']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * BirthControllerApi - factory interface
- * @export
  */
 export const BirthControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = BirthControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} id 
-         * @param {BirthRequestDTO} birthRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {BirthControllerApiAmendBirthRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendBirth(id: string, birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.amendBirth(id, birthRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        amendBirth(requestParameters: BirthControllerApiAmendBirthRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.amendBirth(requestParameters.id, requestParameters.birthRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {BirthControllerApiGetBirthRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getBirth(id: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<BirthResponseDTO> {
-            return localVarFp.getBirth(id, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getBirth(requestParameters: BirthControllerApiGetBirthRequest, options?: RawAxiosRequestConfig): AxiosPromise<BirthResponseDTO> {
+            return localVarFp.getBirth(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {BirthRequestDTO} birthRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {BirthControllerApiRegisterBirthRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerBirth(birthRequestDTO: BirthRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.registerBirth(birthRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        registerBirth(requestParameters: BirthControllerApiRegisterBirthRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.registerBirth(requestParameters.birthRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for amendBirth operation in BirthControllerApi.
- * @export
- * @interface BirthControllerApiAmendBirthRequest
  */
 export interface BirthControllerApiAmendBirthRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiAmendBirth
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {BirthRequestDTO}
-     * @memberof BirthControllerApiAmendBirth
-     */
     readonly birthRequestDTO: BirthRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiAmendBirth
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getBirth operation in BirthControllerApi.
- * @export
- * @interface BirthControllerApiGetBirthRequest
  */
 export interface BirthControllerApiGetBirthRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiGetBirth
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiGetBirth
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiGetBirth
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for registerBirth operation in BirthControllerApi.
- * @export
- * @interface BirthControllerApiRegisterBirthRequest
  */
 export interface BirthControllerApiRegisterBirthRequest {
-    /**
-     * 
-     * @type {BirthRequestDTO}
-     * @memberof BirthControllerApiRegisterBirth
-     */
     readonly birthRequestDTO: BirthRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof BirthControllerApiRegisterBirth
-     */
     readonly xRequestId?: string
 }
 
 /**
  * BirthControllerApi - object-oriented interface
- * @export
- * @class BirthControllerApi
- * @extends {BaseAPI}
  */
 export class BirthControllerApi extends BaseAPI {
     /**
@@ -3025,9 +1285,8 @@ export class BirthControllerApi extends BaseAPI {
      * @param {BirthControllerApiAmendBirthRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof BirthControllerApi
      */
-    public amendBirth(requestParameters: BirthControllerApiAmendBirthRequest, options?: AxiosRequestConfig) {
+    public amendBirth(requestParameters: BirthControllerApiAmendBirthRequest, options?: RawAxiosRequestConfig) {
         return BirthControllerApiFp(this.configuration).amendBirth(requestParameters.id, requestParameters.birthRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3036,9 +1295,8 @@ export class BirthControllerApi extends BaseAPI {
      * @param {BirthControllerApiGetBirthRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof BirthControllerApi
      */
-    public getBirth(requestParameters: BirthControllerApiGetBirthRequest, options?: AxiosRequestConfig) {
+    public getBirth(requestParameters: BirthControllerApiGetBirthRequest, options?: RawAxiosRequestConfig) {
         return BirthControllerApiFp(this.configuration).getBirth(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3047,17 +1305,16 @@ export class BirthControllerApi extends BaseAPI {
      * @param {BirthControllerApiRegisterBirthRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof BirthControllerApi
      */
-    public registerBirth(requestParameters: BirthControllerApiRegisterBirthRequest, options?: AxiosRequestConfig) {
+    public registerBirth(requestParameters: BirthControllerApiRegisterBirthRequest, options?: RawAxiosRequestConfig) {
         return BirthControllerApiFp(this.configuration).registerBirth(requestParameters.birthRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * CodelistControllerApi - axios parameter creator
- * @export
  */
 export const CodelistControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -3067,11 +1324,11 @@ export const CodelistControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        items: async (codelist: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        items: async (codelist: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'codelist' is not null or undefined
             assertParamExists('items', 'codelist', codelist)
             const localVarPath = `/api/codelists/{codelist}/items`
-                .replace(`{${"codelist"}}`, encodeURIComponent(String(codelist)));
+                .replace('{codelist}', encodeURIComponent(String(codelist)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3083,8 +1340,8 @@ export const CodelistControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3099,7 +1356,7 @@ export const CodelistControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        list: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        list: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/codelists`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -3112,8 +1369,8 @@ export const CodelistControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3128,7 +1385,6 @@ export const CodelistControllerApiAxiosParamCreator = function (configuration?: 
 
 /**
  * CodelistControllerApi - functional programming interface
- * @export
  */
 export const CodelistControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = CodelistControllerApiAxiosParamCreator(configuration)
@@ -3139,44 +1395,47 @@ export const CodelistControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async items(codelist: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<CodelistItemDTO>>> {
+        async items(codelist: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<CodelistItemDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.items(codelist, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CodelistControllerApi.items']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async list(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>> {
+        async list(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.list(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CodelistControllerApi.list']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * CodelistControllerApi - factory interface
- * @export
  */
 export const CodelistControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = CodelistControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} codelist 
+         * @param {CodelistControllerApiItemsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        items(codelist: string, options?: any): AxiosPromise<Array<CodelistItemDTO>> {
-            return localVarFp.items(codelist, options).then((request) => request(axios, basePath));
+        items(requestParameters: CodelistControllerApiItemsRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<CodelistItemDTO>> {
+            return localVarFp.items(requestParameters.codelist, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        list(options?: any): AxiosPromise<Array<string>> {
+        list(options?: RawAxiosRequestConfig): AxiosPromise<Array<string>> {
             return localVarFp.list(options).then((request) => request(axios, basePath));
         },
     };
@@ -3184,23 +1443,13 @@ export const CodelistControllerApiFactory = function (configuration?: Configurat
 
 /**
  * Request parameters for items operation in CodelistControllerApi.
- * @export
- * @interface CodelistControllerApiItemsRequest
  */
 export interface CodelistControllerApiItemsRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof CodelistControllerApiItems
-     */
     readonly codelist: string
 }
 
 /**
  * CodelistControllerApi - object-oriented interface
- * @export
- * @class CodelistControllerApi
- * @extends {BaseAPI}
  */
 export class CodelistControllerApi extends BaseAPI {
     /**
@@ -3208,9 +1457,8 @@ export class CodelistControllerApi extends BaseAPI {
      * @param {CodelistControllerApiItemsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CodelistControllerApi
      */
-    public items(requestParameters: CodelistControllerApiItemsRequest, options?: AxiosRequestConfig) {
+    public items(requestParameters: CodelistControllerApiItemsRequest, options?: RawAxiosRequestConfig) {
         return CodelistControllerApiFp(this.configuration).items(requestParameters.codelist, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3218,17 +1466,16 @@ export class CodelistControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof CodelistControllerApi
      */
-    public list(options?: AxiosRequestConfig) {
+    public list(options?: RawAxiosRequestConfig) {
         return CodelistControllerApiFp(this.configuration).list(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * DeathControllerApi - axios parameter creator
- * @export
  */
 export const DeathControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -3240,13 +1487,13 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendDeath: async (id: string, deathRequestDTO: DeathRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        amendDeath: async (id: string, deathRequestDTO: DeathRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('amendDeath', 'id', id)
             // verify required parameter 'deathRequestDTO' is not null or undefined
             assertParamExists('amendDeath', 'deathRequestDTO', deathRequestDTO)
             const localVarPath = `/api/deaths/{id}/amendments`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3258,14 +1505,12 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3284,13 +1529,13 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDeath: async (id: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getDeath: async (id: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getDeath', 'id', id)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getDeath', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/deaths/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3302,16 +1547,14 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3329,13 +1572,13 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMedical: async (id: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getMedical: async (id: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getMedical', 'id', id)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getMedical', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/deaths/{id}/medical`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3347,16 +1590,14 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3373,7 +1614,7 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerDeath: async (deathRequestDTO: DeathRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        registerDeath: async (deathRequestDTO: DeathRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'deathRequestDTO' is not null or undefined
             assertParamExists('registerDeath', 'deathRequestDTO', deathRequestDTO)
             const localVarPath = `/api/deaths`;
@@ -3388,14 +1629,12 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3414,13 +1653,13 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        setMedical: async (id: string, medicalRequestDTO: MedicalRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        setMedical: async (id: string, medicalRequestDTO: MedicalRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('setMedical', 'id', id)
             // verify required parameter 'medicalRequestDTO' is not null or undefined
             assertParamExists('setMedical', 'medicalRequestDTO', medicalRequestDTO)
             const localVarPath = `/api/deaths/{id}/medical`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3432,14 +1671,11 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
-                localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
-            }
-
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xRequestId != null) {
+                localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3455,7 +1691,6 @@ export const DeathControllerApiAxiosParamCreator = function (configuration?: Con
 
 /**
  * DeathControllerApi - functional programming interface
- * @export
  */
 export const DeathControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = DeathControllerApiAxiosParamCreator(configuration)
@@ -3468,9 +1703,11 @@ export const DeathControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async amendDeath(id: string, deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async amendDeath(id: string, deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.amendDeath(id, deathRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DeathControllerApi.amendDeath']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -3480,9 +1717,11 @@ export const DeathControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getDeath(id: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeathResponseDTO>> {
+        async getDeath(id: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeathResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getDeath(id, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DeathControllerApi.getDeath']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -3492,9 +1731,11 @@ export const DeathControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getMedical(id: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MedicalResponseDTO>> {
+        async getMedical(id: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MedicalResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getMedical(id, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DeathControllerApi.getMedical']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -3503,9 +1744,11 @@ export const DeathControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async registerDeath(deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async registerDeath(deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.registerDeath(deathRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DeathControllerApi.registerDeath']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -3515,215 +1758,124 @@ export const DeathControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async setMedical(id: string, medicalRequestDTO: MedicalRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async setMedical(id: string, medicalRequestDTO: MedicalRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.setMedical(id, medicalRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DeathControllerApi.setMedical']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * DeathControllerApi - factory interface
- * @export
  */
 export const DeathControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = DeathControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} id 
-         * @param {DeathRequestDTO} deathRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {DeathControllerApiAmendDeathRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendDeath(id: string, deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.amendDeath(id, deathRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        amendDeath(requestParameters: DeathControllerApiAmendDeathRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.amendDeath(requestParameters.id, requestParameters.deathRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {DeathControllerApiGetDeathRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDeath(id: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<DeathResponseDTO> {
-            return localVarFp.getDeath(id, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getDeath(requestParameters: DeathControllerApiGetDeathRequest, options?: RawAxiosRequestConfig): AxiosPromise<DeathResponseDTO> {
+            return localVarFp.getDeath(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {DeathControllerApiGetMedicalRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMedical(id: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<MedicalResponseDTO> {
-            return localVarFp.getMedical(id, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getMedical(requestParameters: DeathControllerApiGetMedicalRequest, options?: RawAxiosRequestConfig): AxiosPromise<MedicalResponseDTO> {
+            return localVarFp.getMedical(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {DeathRequestDTO} deathRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {DeathControllerApiRegisterDeathRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerDeath(deathRequestDTO: DeathRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.registerDeath(deathRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        registerDeath(requestParameters: DeathControllerApiRegisterDeathRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.registerDeath(requestParameters.deathRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {MedicalRequestDTO} medicalRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {DeathControllerApiSetMedicalRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        setMedical(id: string, medicalRequestDTO: MedicalRequestDTO, xRequestId?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.setMedical(id, medicalRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        setMedical(requestParameters: DeathControllerApiSetMedicalRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.setMedical(requestParameters.id, requestParameters.medicalRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for amendDeath operation in DeathControllerApi.
- * @export
- * @interface DeathControllerApiAmendDeathRequest
  */
 export interface DeathControllerApiAmendDeathRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiAmendDeath
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {DeathRequestDTO}
-     * @memberof DeathControllerApiAmendDeath
-     */
     readonly deathRequestDTO: DeathRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiAmendDeath
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getDeath operation in DeathControllerApi.
- * @export
- * @interface DeathControllerApiGetDeathRequest
  */
 export interface DeathControllerApiGetDeathRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetDeath
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetDeath
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetDeath
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getMedical operation in DeathControllerApi.
- * @export
- * @interface DeathControllerApiGetMedicalRequest
  */
 export interface DeathControllerApiGetMedicalRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetMedical
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetMedical
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiGetMedical
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for registerDeath operation in DeathControllerApi.
- * @export
- * @interface DeathControllerApiRegisterDeathRequest
  */
 export interface DeathControllerApiRegisterDeathRequest {
-    /**
-     * 
-     * @type {DeathRequestDTO}
-     * @memberof DeathControllerApiRegisterDeath
-     */
     readonly deathRequestDTO: DeathRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiRegisterDeath
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for setMedical operation in DeathControllerApi.
- * @export
- * @interface DeathControllerApiSetMedicalRequest
  */
 export interface DeathControllerApiSetMedicalRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiSetMedical
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {MedicalRequestDTO}
-     * @memberof DeathControllerApiSetMedical
-     */
     readonly medicalRequestDTO: MedicalRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof DeathControllerApiSetMedical
-     */
     readonly xRequestId?: string
 }
 
 /**
  * DeathControllerApi - object-oriented interface
- * @export
- * @class DeathControllerApi
- * @extends {BaseAPI}
  */
 export class DeathControllerApi extends BaseAPI {
     /**
@@ -3731,9 +1883,8 @@ export class DeathControllerApi extends BaseAPI {
      * @param {DeathControllerApiAmendDeathRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DeathControllerApi
      */
-    public amendDeath(requestParameters: DeathControllerApiAmendDeathRequest, options?: AxiosRequestConfig) {
+    public amendDeath(requestParameters: DeathControllerApiAmendDeathRequest, options?: RawAxiosRequestConfig) {
         return DeathControllerApiFp(this.configuration).amendDeath(requestParameters.id, requestParameters.deathRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3742,9 +1893,8 @@ export class DeathControllerApi extends BaseAPI {
      * @param {DeathControllerApiGetDeathRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DeathControllerApi
      */
-    public getDeath(requestParameters: DeathControllerApiGetDeathRequest, options?: AxiosRequestConfig) {
+    public getDeath(requestParameters: DeathControllerApiGetDeathRequest, options?: RawAxiosRequestConfig) {
         return DeathControllerApiFp(this.configuration).getDeath(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3753,9 +1903,8 @@ export class DeathControllerApi extends BaseAPI {
      * @param {DeathControllerApiGetMedicalRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DeathControllerApi
      */
-    public getMedical(requestParameters: DeathControllerApiGetMedicalRequest, options?: AxiosRequestConfig) {
+    public getMedical(requestParameters: DeathControllerApiGetMedicalRequest, options?: RawAxiosRequestConfig) {
         return DeathControllerApiFp(this.configuration).getMedical(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3764,9 +1913,8 @@ export class DeathControllerApi extends BaseAPI {
      * @param {DeathControllerApiRegisterDeathRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DeathControllerApi
      */
-    public registerDeath(requestParameters: DeathControllerApiRegisterDeathRequest, options?: AxiosRequestConfig) {
+    public registerDeath(requestParameters: DeathControllerApiRegisterDeathRequest, options?: RawAxiosRequestConfig) {
         return DeathControllerApiFp(this.configuration).registerDeath(requestParameters.deathRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -3775,17 +1923,16 @@ export class DeathControllerApi extends BaseAPI {
      * @param {DeathControllerApiSetMedicalRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof DeathControllerApi
      */
-    public setMedical(requestParameters: DeathControllerApiSetMedicalRequest, options?: AxiosRequestConfig) {
+    public setMedical(requestParameters: DeathControllerApiSetMedicalRequest, options?: RawAxiosRequestConfig) {
         return DeathControllerApiFp(this.configuration).setMedical(requestParameters.id, requestParameters.medicalRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * GdprControllerApi - axios parameter creator
- * @export
  */
 export const GdprControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -3796,11 +1943,11 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        _export: async (uid: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        _export: async (uid: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('_export', 'uid', uid)
             const localVarPath = `/api/gdpr/persons/{uid}/export`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3812,12 +1959,11 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3834,7 +1980,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createConsent: async (consentCreateRequestDTO: ConsentCreateRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createConsent: async (consentCreateRequestDTO: ConsentCreateRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'consentCreateRequestDTO' is not null or undefined
             assertParamExists('createConsent', 'consentCreateRequestDTO', consentCreateRequestDTO)
             const localVarPath = `/api/gdpr/consents`;
@@ -3849,14 +1995,12 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3874,7 +2018,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createDisclosure: async (disclosureCreateRequestDTO: DisclosureCreateRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createDisclosure: async (disclosureCreateRequestDTO: DisclosureCreateRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'disclosureCreateRequestDTO' is not null or undefined
             assertParamExists('createDisclosure', 'disclosureCreateRequestDTO', disclosureCreateRequestDTO)
             const localVarPath = `/api/gdpr/disclosures`;
@@ -3889,14 +2033,12 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3914,7 +2056,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createRequest: async (dsrCreateRequestDTO: DsrCreateRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createRequest: async (dsrCreateRequestDTO: DsrCreateRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'dsrCreateRequestDTO' is not null or undefined
             assertParamExists('createRequest', 'dsrCreateRequestDTO', dsrCreateRequestDTO)
             const localVarPath = `/api/gdpr/requests`;
@@ -3929,14 +2071,12 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3953,7 +2093,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listConsents: async (personUid: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listConsents: async (personUid: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'personUid' is not null or undefined
             assertParamExists('listConsents', 'personUid', personUid)
             const localVarPath = `/api/gdpr/consents`;
@@ -3972,8 +2112,8 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
                 localVarQueryParameter['personUid'] = personUid;
             }
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3989,7 +2129,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listDisclosures: async (personUid: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listDisclosures: async (personUid: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'personUid' is not null or undefined
             assertParamExists('listDisclosures', 'personUid', personUid)
             const localVarPath = `/api/gdpr/disclosures`;
@@ -4008,8 +2148,8 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
                 localVarQueryParameter['personUid'] = personUid;
             }
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4025,7 +2165,7 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listRequests: async (personUid: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listRequests: async (personUid: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'personUid' is not null or undefined
             assertParamExists('listRequests', 'personUid', personUid)
             const localVarPath = `/api/gdpr/requests`;
@@ -4044,8 +2184,8 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
                 localVarQueryParameter['personUid'] = personUid;
             }
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4063,13 +2203,13 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateRequest: async (id: number, dsrUpdateRequestDTO: DsrUpdateRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateRequest: async (id: number, dsrUpdateRequestDTO: DsrUpdateRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('updateRequest', 'id', id)
             // verify required parameter 'dsrUpdateRequestDTO' is not null or undefined
             assertParamExists('updateRequest', 'dsrUpdateRequestDTO', dsrUpdateRequestDTO)
             const localVarPath = `/api/gdpr/requests/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -4081,14 +2221,12 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4106,11 +2244,11 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        withdrawConsent: async (id: number, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        withdrawConsent: async (id: number, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('withdrawConsent', 'id', id)
             const localVarPath = `/api/gdpr/consents/{id}/withdrawal`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -4122,12 +2260,10 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4142,7 +2278,6 @@ export const GdprControllerApiAxiosParamCreator = function (configuration?: Conf
 
 /**
  * GdprControllerApi - functional programming interface
- * @export
  */
 export const GdprControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GdprControllerApiAxiosParamCreator(configuration)
@@ -4154,9 +2289,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async _export(uid: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ExportResponseDTO>> {
+        async _export(uid: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ExportResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator._export(uid, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi._export']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4165,9 +2302,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createConsent(consentCreateRequestDTO: ConsentCreateRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async createConsent(consentCreateRequestDTO: ConsentCreateRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createConsent(consentCreateRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.createConsent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4176,9 +2315,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createDisclosure(disclosureCreateRequestDTO: DisclosureCreateRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async createDisclosure(disclosureCreateRequestDTO: DisclosureCreateRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createDisclosure(disclosureCreateRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.createDisclosure']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4187,9 +2328,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createRequest(dsrCreateRequestDTO: DsrCreateRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async createRequest(dsrCreateRequestDTO: DsrCreateRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createRequest(dsrCreateRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.createRequest']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4197,9 +2340,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listConsents(personUid: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ConsentResponseDTO>>> {
+        async listConsents(personUid: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ConsentResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.listConsents(personUid, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.listConsents']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4207,9 +2352,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listDisclosures(personUid: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DisclosureResponseDTO>>> {
+        async listDisclosures(personUid: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DisclosureResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.listDisclosures(personUid, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.listDisclosures']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4217,9 +2364,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listRequests(personUid: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DsrResponseDTO>>> {
+        async listRequests(personUid: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DsrResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.listRequests(personUid, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.listRequests']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4229,9 +2378,11 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateRequest(id: number, dsrUpdateRequestDTO: DsrUpdateRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DsrResponseDTO>> {
+        async updateRequest(id: number, dsrUpdateRequestDTO: DsrUpdateRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DsrResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.updateRequest(id, dsrUpdateRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.updateRequest']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4240,291 +2391,184 @@ export const GdprControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async withdrawConsent(id: number, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async withdrawConsent(id: number, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.withdrawConsent(id, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GdprControllerApi.withdrawConsent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * GdprControllerApi - factory interface
- * @export
  */
 export const GdprControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = GdprControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} uid 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiExportRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        _export(uid: string, xRequestId?: string, options?: any): AxiosPromise<ExportResponseDTO> {
-            return localVarFp._export(uid, xRequestId, options).then((request) => request(axios, basePath));
+        _export(requestParameters: GdprControllerApiExportRequest, options?: RawAxiosRequestConfig): AxiosPromise<ExportResponseDTO> {
+            return localVarFp._export(requestParameters.uid, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {ConsentCreateRequestDTO} consentCreateRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiCreateConsentRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createConsent(consentCreateRequestDTO: ConsentCreateRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.createConsent(consentCreateRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        createConsent(requestParameters: GdprControllerApiCreateConsentRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.createConsent(requestParameters.consentCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {DisclosureCreateRequestDTO} disclosureCreateRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiCreateDisclosureRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createDisclosure(disclosureCreateRequestDTO: DisclosureCreateRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.createDisclosure(disclosureCreateRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        createDisclosure(requestParameters: GdprControllerApiCreateDisclosureRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.createDisclosure(requestParameters.disclosureCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {DsrCreateRequestDTO} dsrCreateRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiCreateRequestRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createRequest(dsrCreateRequestDTO: DsrCreateRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.createRequest(dsrCreateRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        createRequest(requestParameters: GdprControllerApiCreateRequestRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.createRequest(requestParameters.dsrCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} personUid 
+         * @param {GdprControllerApiListConsentsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listConsents(personUid: string, options?: any): AxiosPromise<Array<ConsentResponseDTO>> {
-            return localVarFp.listConsents(personUid, options).then((request) => request(axios, basePath));
+        listConsents(requestParameters: GdprControllerApiListConsentsRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ConsentResponseDTO>> {
+            return localVarFp.listConsents(requestParameters.personUid, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} personUid 
+         * @param {GdprControllerApiListDisclosuresRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listDisclosures(personUid: string, options?: any): AxiosPromise<Array<DisclosureResponseDTO>> {
-            return localVarFp.listDisclosures(personUid, options).then((request) => request(axios, basePath));
+        listDisclosures(requestParameters: GdprControllerApiListDisclosuresRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<DisclosureResponseDTO>> {
+            return localVarFp.listDisclosures(requestParameters.personUid, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} personUid 
+         * @param {GdprControllerApiListRequestsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listRequests(personUid: string, options?: any): AxiosPromise<Array<DsrResponseDTO>> {
-            return localVarFp.listRequests(personUid, options).then((request) => request(axios, basePath));
+        listRequests(requestParameters: GdprControllerApiListRequestsRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<DsrResponseDTO>> {
+            return localVarFp.listRequests(requestParameters.personUid, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {number} id 
-         * @param {DsrUpdateRequestDTO} dsrUpdateRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiUpdateRequestRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateRequest(id: number, dsrUpdateRequestDTO: DsrUpdateRequestDTO, xRequestId?: string, options?: any): AxiosPromise<DsrResponseDTO> {
-            return localVarFp.updateRequest(id, dsrUpdateRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        updateRequest(requestParameters: GdprControllerApiUpdateRequestRequest, options?: RawAxiosRequestConfig): AxiosPromise<DsrResponseDTO> {
+            return localVarFp.updateRequest(requestParameters.id, requestParameters.dsrUpdateRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {number} id 
-         * @param {string} [xRequestId] 
+         * @param {GdprControllerApiWithdrawConsentRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        withdrawConsent(id: number, xRequestId?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.withdrawConsent(id, xRequestId, options).then((request) => request(axios, basePath));
+        withdrawConsent(requestParameters: GdprControllerApiWithdrawConsentRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.withdrawConsent(requestParameters.id, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for _export operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiExportRequest
  */
 export interface GdprControllerApiExportRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiExport
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiExport
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for createConsent operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiCreateConsentRequest
  */
 export interface GdprControllerApiCreateConsentRequest {
-    /**
-     * 
-     * @type {ConsentCreateRequestDTO}
-     * @memberof GdprControllerApiCreateConsent
-     */
     readonly consentCreateRequestDTO: ConsentCreateRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiCreateConsent
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for createDisclosure operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiCreateDisclosureRequest
  */
 export interface GdprControllerApiCreateDisclosureRequest {
-    /**
-     * 
-     * @type {DisclosureCreateRequestDTO}
-     * @memberof GdprControllerApiCreateDisclosure
-     */
     readonly disclosureCreateRequestDTO: DisclosureCreateRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiCreateDisclosure
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for createRequest operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiCreateRequestRequest
  */
 export interface GdprControllerApiCreateRequestRequest {
-    /**
-     * 
-     * @type {DsrCreateRequestDTO}
-     * @memberof GdprControllerApiCreateRequest
-     */
     readonly dsrCreateRequestDTO: DsrCreateRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiCreateRequest
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for listConsents operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiListConsentsRequest
  */
 export interface GdprControllerApiListConsentsRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiListConsents
-     */
     readonly personUid: string
 }
 
 /**
  * Request parameters for listDisclosures operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiListDisclosuresRequest
  */
 export interface GdprControllerApiListDisclosuresRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiListDisclosures
-     */
     readonly personUid: string
 }
 
 /**
  * Request parameters for listRequests operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiListRequestsRequest
  */
 export interface GdprControllerApiListRequestsRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiListRequests
-     */
     readonly personUid: string
 }
 
 /**
  * Request parameters for updateRequest operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiUpdateRequestRequest
  */
 export interface GdprControllerApiUpdateRequestRequest {
-    /**
-     * 
-     * @type {number}
-     * @memberof GdprControllerApiUpdateRequest
-     */
     readonly id: number
 
-    /**
-     * 
-     * @type {DsrUpdateRequestDTO}
-     * @memberof GdprControllerApiUpdateRequest
-     */
     readonly dsrUpdateRequestDTO: DsrUpdateRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiUpdateRequest
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for withdrawConsent operation in GdprControllerApi.
- * @export
- * @interface GdprControllerApiWithdrawConsentRequest
  */
 export interface GdprControllerApiWithdrawConsentRequest {
-    /**
-     * 
-     * @type {number}
-     * @memberof GdprControllerApiWithdrawConsent
-     */
     readonly id: number
 
-    /**
-     * 
-     * @type {string}
-     * @memberof GdprControllerApiWithdrawConsent
-     */
     readonly xRequestId?: string
 }
 
 /**
  * GdprControllerApi - object-oriented interface
- * @export
- * @class GdprControllerApi
- * @extends {BaseAPI}
  */
 export class GdprControllerApi extends BaseAPI {
     /**
@@ -4532,9 +2576,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiExportRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public _export(requestParameters: GdprControllerApiExportRequest, options?: AxiosRequestConfig) {
+    public _export(requestParameters: GdprControllerApiExportRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration)._export(requestParameters.uid, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4543,9 +2586,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiCreateConsentRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public createConsent(requestParameters: GdprControllerApiCreateConsentRequest, options?: AxiosRequestConfig) {
+    public createConsent(requestParameters: GdprControllerApiCreateConsentRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).createConsent(requestParameters.consentCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4554,9 +2596,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiCreateDisclosureRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public createDisclosure(requestParameters: GdprControllerApiCreateDisclosureRequest, options?: AxiosRequestConfig) {
+    public createDisclosure(requestParameters: GdprControllerApiCreateDisclosureRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).createDisclosure(requestParameters.disclosureCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4565,9 +2606,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiCreateRequestRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public createRequest(requestParameters: GdprControllerApiCreateRequestRequest, options?: AxiosRequestConfig) {
+    public createRequest(requestParameters: GdprControllerApiCreateRequestRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).createRequest(requestParameters.dsrCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4576,9 +2616,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiListConsentsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public listConsents(requestParameters: GdprControllerApiListConsentsRequest, options?: AxiosRequestConfig) {
+    public listConsents(requestParameters: GdprControllerApiListConsentsRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).listConsents(requestParameters.personUid, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4587,9 +2626,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiListDisclosuresRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public listDisclosures(requestParameters: GdprControllerApiListDisclosuresRequest, options?: AxiosRequestConfig) {
+    public listDisclosures(requestParameters: GdprControllerApiListDisclosuresRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).listDisclosures(requestParameters.personUid, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4598,9 +2636,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiListRequestsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public listRequests(requestParameters: GdprControllerApiListRequestsRequest, options?: AxiosRequestConfig) {
+    public listRequests(requestParameters: GdprControllerApiListRequestsRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).listRequests(requestParameters.personUid, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4609,9 +2646,8 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiUpdateRequestRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public updateRequest(requestParameters: GdprControllerApiUpdateRequestRequest, options?: AxiosRequestConfig) {
+    public updateRequest(requestParameters: GdprControllerApiUpdateRequestRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).updateRequest(requestParameters.id, requestParameters.dsrUpdateRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -4620,17 +2656,16 @@ export class GdprControllerApi extends BaseAPI {
      * @param {GdprControllerApiWithdrawConsentRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof GdprControllerApi
      */
-    public withdrawConsent(requestParameters: GdprControllerApiWithdrawConsentRequest, options?: AxiosRequestConfig) {
+    public withdrawConsent(requestParameters: GdprControllerApiWithdrawConsentRequest, options?: RawAxiosRequestConfig) {
         return GdprControllerApiFp(this.configuration).withdrawConsent(requestParameters.id, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * MarriageControllerApi - axios parameter creator
- * @export
  */
 export const MarriageControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -4642,13 +2677,13 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendMarriage: async (id: string, marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        amendMarriage: async (id: string, marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('amendMarriage', 'id', id)
             // verify required parameter 'marriageRequestDTO' is not null or undefined
             assertParamExists('amendMarriage', 'marriageRequestDTO', marriageRequestDTO)
             const localVarPath = `/api/marriages/{id}/amendments`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -4660,14 +2695,12 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4686,13 +2719,13 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dissolve: async (id: string, dissolutionRequestDTO: DissolutionRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        dissolve: async (id: string, dissolutionRequestDTO: DissolutionRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('dissolve', 'id', id)
             // verify required parameter 'dissolutionRequestDTO' is not null or undefined
             assertParamExists('dissolve', 'dissolutionRequestDTO', dissolutionRequestDTO)
             const localVarPath = `/api/marriages/{id}/dissolutions`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -4704,14 +2737,12 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4730,13 +2761,13 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMarriage: async (id: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getMarriage: async (id: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getMarriage', 'id', id)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getMarriage', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/marriages/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -4748,16 +2779,14 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4774,7 +2803,7 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerMarriage: async (marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        registerMarriage: async (marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'marriageRequestDTO' is not null or undefined
             assertParamExists('registerMarriage', 'marriageRequestDTO', marriageRequestDTO)
             const localVarPath = `/api/marriages`;
@@ -4789,14 +2818,12 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4812,7 +2839,6 @@ export const MarriageControllerApiAxiosParamCreator = function (configuration?: 
 
 /**
  * MarriageControllerApi - functional programming interface
- * @export
  */
 export const MarriageControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = MarriageControllerApiAxiosParamCreator(configuration)
@@ -4825,9 +2851,11 @@ export const MarriageControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async amendMarriage(id: string, marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async amendMarriage(id: string, marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.amendMarriage(id, marriageRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MarriageControllerApi.amendMarriage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4837,9 +2865,11 @@ export const MarriageControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async dissolve(id: string, dissolutionRequestDTO: DissolutionRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async dissolve(id: string, dissolutionRequestDTO: DissolutionRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.dissolve(id, dissolutionRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MarriageControllerApi.dissolve']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4849,9 +2879,11 @@ export const MarriageControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getMarriage(id: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MarriageResponseDTO>> {
+        async getMarriage(id: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MarriageResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getMarriage(id, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MarriageControllerApi.getMarriage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -4860,176 +2892,104 @@ export const MarriageControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async registerMarriage(marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
+        async registerMarriage(marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RecordIdResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.registerMarriage(marriageRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MarriageControllerApi.registerMarriage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * MarriageControllerApi - factory interface
- * @export
  */
 export const MarriageControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = MarriageControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} id 
-         * @param {MarriageRequestDTO} marriageRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {MarriageControllerApiAmendMarriageRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        amendMarriage(id: string, marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.amendMarriage(id, marriageRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        amendMarriage(requestParameters: MarriageControllerApiAmendMarriageRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.amendMarriage(requestParameters.id, requestParameters.marriageRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {DissolutionRequestDTO} dissolutionRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {MarriageControllerApiDissolveRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dissolve(id: string, dissolutionRequestDTO: DissolutionRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.dissolve(id, dissolutionRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        dissolve(requestParameters: MarriageControllerApiDissolveRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.dissolve(requestParameters.id, requestParameters.dissolutionRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} id 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {MarriageControllerApiGetMarriageRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMarriage(id: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<MarriageResponseDTO> {
-            return localVarFp.getMarriage(id, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getMarriage(requestParameters: MarriageControllerApiGetMarriageRequest, options?: RawAxiosRequestConfig): AxiosPromise<MarriageResponseDTO> {
+            return localVarFp.getMarriage(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {MarriageRequestDTO} marriageRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {MarriageControllerApiRegisterMarriageRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        registerMarriage(marriageRequestDTO: MarriageRequestDTO, xRequestId?: string, options?: any): AxiosPromise<RecordIdResponseDTO> {
-            return localVarFp.registerMarriage(marriageRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        registerMarriage(requestParameters: MarriageControllerApiRegisterMarriageRequest, options?: RawAxiosRequestConfig): AxiosPromise<RecordIdResponseDTO> {
+            return localVarFp.registerMarriage(requestParameters.marriageRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for amendMarriage operation in MarriageControllerApi.
- * @export
- * @interface MarriageControllerApiAmendMarriageRequest
  */
 export interface MarriageControllerApiAmendMarriageRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiAmendMarriage
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {MarriageRequestDTO}
-     * @memberof MarriageControllerApiAmendMarriage
-     */
     readonly marriageRequestDTO: MarriageRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiAmendMarriage
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for dissolve operation in MarriageControllerApi.
- * @export
- * @interface MarriageControllerApiDissolveRequest
  */
 export interface MarriageControllerApiDissolveRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiDissolve
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {DissolutionRequestDTO}
-     * @memberof MarriageControllerApiDissolve
-     */
     readonly dissolutionRequestDTO: DissolutionRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiDissolve
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getMarriage operation in MarriageControllerApi.
- * @export
- * @interface MarriageControllerApiGetMarriageRequest
  */
 export interface MarriageControllerApiGetMarriageRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiGetMarriage
-     */
     readonly id: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiGetMarriage
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiGetMarriage
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for registerMarriage operation in MarriageControllerApi.
- * @export
- * @interface MarriageControllerApiRegisterMarriageRequest
  */
 export interface MarriageControllerApiRegisterMarriageRequest {
-    /**
-     * 
-     * @type {MarriageRequestDTO}
-     * @memberof MarriageControllerApiRegisterMarriage
-     */
     readonly marriageRequestDTO: MarriageRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MarriageControllerApiRegisterMarriage
-     */
     readonly xRequestId?: string
 }
 
 /**
  * MarriageControllerApi - object-oriented interface
- * @export
- * @class MarriageControllerApi
- * @extends {BaseAPI}
  */
 export class MarriageControllerApi extends BaseAPI {
     /**
@@ -5037,9 +2997,8 @@ export class MarriageControllerApi extends BaseAPI {
      * @param {MarriageControllerApiAmendMarriageRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MarriageControllerApi
      */
-    public amendMarriage(requestParameters: MarriageControllerApiAmendMarriageRequest, options?: AxiosRequestConfig) {
+    public amendMarriage(requestParameters: MarriageControllerApiAmendMarriageRequest, options?: RawAxiosRequestConfig) {
         return MarriageControllerApiFp(this.configuration).amendMarriage(requestParameters.id, requestParameters.marriageRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -5048,9 +3007,8 @@ export class MarriageControllerApi extends BaseAPI {
      * @param {MarriageControllerApiDissolveRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MarriageControllerApi
      */
-    public dissolve(requestParameters: MarriageControllerApiDissolveRequest, options?: AxiosRequestConfig) {
+    public dissolve(requestParameters: MarriageControllerApiDissolveRequest, options?: RawAxiosRequestConfig) {
         return MarriageControllerApiFp(this.configuration).dissolve(requestParameters.id, requestParameters.dissolutionRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -5059,9 +3017,8 @@ export class MarriageControllerApi extends BaseAPI {
      * @param {MarriageControllerApiGetMarriageRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MarriageControllerApi
      */
-    public getMarriage(requestParameters: MarriageControllerApiGetMarriageRequest, options?: AxiosRequestConfig) {
+    public getMarriage(requestParameters: MarriageControllerApiGetMarriageRequest, options?: RawAxiosRequestConfig) {
         return MarriageControllerApiFp(this.configuration).getMarriage(requestParameters.id, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -5070,17 +3027,16 @@ export class MarriageControllerApi extends BaseAPI {
      * @param {MarriageControllerApiRegisterMarriageRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MarriageControllerApi
      */
-    public registerMarriage(requestParameters: MarriageControllerApiRegisterMarriageRequest, options?: AxiosRequestConfig) {
+    public registerMarriage(requestParameters: MarriageControllerApiRegisterMarriageRequest, options?: RawAxiosRequestConfig) {
         return MarriageControllerApiFp(this.configuration).registerMarriage(requestParameters.marriageRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * MeControllerApi - axios parameter creator
- * @export
  */
 export const MeControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -5091,7 +3047,7 @@ export const MeControllerApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        me: async (xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        me: async (xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('me', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/me`;
@@ -5106,16 +3062,14 @@ export const MeControllerApiAxiosParamCreator = function (configuration?: Config
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5130,7 +3084,7 @@ export const MeControllerApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        myAccessLog: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        myAccessLog: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/me/access-log`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -5143,8 +3097,8 @@ export const MeControllerApiAxiosParamCreator = function (configuration?: Config
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Accept'] = '*/*';
 
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5159,7 +3113,6 @@ export const MeControllerApiAxiosParamCreator = function (configuration?: Config
 
 /**
  * MeControllerApi - functional programming interface
- * @export
  */
 export const MeControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = MeControllerApiAxiosParamCreator(configuration)
@@ -5171,45 +3124,47 @@ export const MeControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async me(xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonCompositeResponseDTO>> {
+        async me(xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonCompositeResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.me(xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MeControllerApi.me']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async myAccessLog(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AccessLogEntryDTO>>> {
+        async myAccessLog(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AccessLogEntryDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.myAccessLog(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MeControllerApi.myAccessLog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * MeControllerApi - factory interface
- * @export
  */
 export const MeControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = MeControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {MeControllerApiMeRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        me(xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<PersonCompositeResponseDTO> {
-            return localVarFp.me(xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        me(requestParameters: MeControllerApiMeRequest, options?: RawAxiosRequestConfig): AxiosPromise<PersonCompositeResponseDTO> {
+            return localVarFp.me(requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        myAccessLog(options?: any): AxiosPromise<Array<AccessLogEntryDTO>> {
+        myAccessLog(options?: RawAxiosRequestConfig): AxiosPromise<Array<AccessLogEntryDTO>> {
             return localVarFp.myAccessLog(options).then((request) => request(axios, basePath));
         },
     };
@@ -5217,30 +3172,15 @@ export const MeControllerApiFactory = function (configuration?: Configuration, b
 
 /**
  * Request parameters for me operation in MeControllerApi.
- * @export
- * @interface MeControllerApiMeRequest
  */
 export interface MeControllerApiMeRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof MeControllerApiMe
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof MeControllerApiMe
-     */
     readonly xRequestId?: string
 }
 
 /**
  * MeControllerApi - object-oriented interface
- * @export
- * @class MeControllerApi
- * @extends {BaseAPI}
  */
 export class MeControllerApi extends BaseAPI {
     /**
@@ -5248,9 +3188,8 @@ export class MeControllerApi extends BaseAPI {
      * @param {MeControllerApiMeRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MeControllerApi
      */
-    public me(requestParameters: MeControllerApiMeRequest, options?: AxiosRequestConfig) {
+    public me(requestParameters: MeControllerApiMeRequest, options?: RawAxiosRequestConfig) {
         return MeControllerApiFp(this.configuration).me(requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -5258,17 +3197,16 @@ export class MeControllerApi extends BaseAPI {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof MeControllerApi
      */
-    public myAccessLog(options?: AxiosRequestConfig) {
+    public myAccessLog(options?: RawAxiosRequestConfig) {
         return MeControllerApiFp(this.configuration).myAccessLog(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
+
 /**
  * PersonControllerApi - axios parameter creator
- * @export
  */
 export const PersonControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -5280,13 +3218,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addAddress: async (uid: string, addressRequestDTO: AddressRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        addAddress: async (uid: string, addressRequestDTO: AddressRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('addAddress', 'uid', uid)
             // verify required parameter 'addressRequestDTO' is not null or undefined
             assertParamExists('addAddress', 'addressRequestDTO', addressRequestDTO)
             const localVarPath = `/api/persons/{uid}/addresses`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5298,14 +3236,12 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5324,13 +3260,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addDetail: async (uid: string, personDetailRequestDTO: PersonDetailRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        addDetail: async (uid: string, personDetailRequestDTO: PersonDetailRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('addDetail', 'uid', uid)
             // verify required parameter 'personDetailRequestDTO' is not null or undefined
             assertParamExists('addDetail', 'personDetailRequestDTO', personDetailRequestDTO)
             const localVarPath = `/api/persons/{uid}/details`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5342,14 +3278,12 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5368,13 +3302,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addReligion: async (uid: string, religionRequestDTO: ReligionRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        addReligion: async (uid: string, religionRequestDTO: ReligionRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('addReligion', 'uid', uid)
             // verify required parameter 'religionRequestDTO' is not null or undefined
             assertParamExists('addReligion', 'religionRequestDTO', religionRequestDTO)
             const localVarPath = `/api/persons/{uid}/religion`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5386,14 +3320,12 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5411,7 +3343,7 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        create: async (personCreateRequestDTO: PersonCreateRequestDTO, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        create: async (personCreateRequestDTO: PersonCreateRequestDTO, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'personCreateRequestDTO' is not null or undefined
             assertParamExists('create', 'personCreateRequestDTO', personCreateRequestDTO)
             const localVarPath = `/api/persons`;
@@ -5426,14 +3358,12 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xRequestId !== undefined && xRequestId !== null) {
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5452,13 +3382,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAddresses: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAddresses: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('getAddresses', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getAddresses', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons/{uid}/addresses`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5470,16 +3400,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5497,13 +3425,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDetails: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getDetails: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('getDetails', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getDetails', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons/{uid}/details`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5515,16 +3443,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5542,13 +3468,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPerson: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getPerson: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('getPerson', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getPerson', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons/{uid}`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5560,16 +3486,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5587,13 +3511,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getReligion: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getReligion: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('getReligion', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('getReligion', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons/{uid}/religion`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5605,16 +3529,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5632,13 +3554,13 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pdf: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pdf: async (uid: string, xAccessPurpose: string, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'uid' is not null or undefined
             assertParamExists('pdf', 'uid', uid)
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('pdf', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons/{uid}/pdf`
-                .replace(`{${"uid"}}`, encodeURIComponent(String(uid)));
+                .replace('{uid}', encodeURIComponent(String(uid)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5650,16 +3572,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = 'application/pdf';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5679,7 +3599,7 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        search: async (xAccessPurpose: string, familyName?: string, pageStart?: number, pageSize?: number, xRequestId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        search: async (xAccessPurpose: string, familyName?: string, pageStart?: number, pageSize?: number, xRequestId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'xAccessPurpose' is not null or undefined
             assertParamExists('search', 'xAccessPurpose', xAccessPurpose)
             const localVarPath = `/api/persons`;
@@ -5706,16 +3626,14 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
                 localVarQueryParameter['pageSize'] = pageSize;
             }
 
-            if (xAccessPurpose !== undefined && xAccessPurpose !== null) {
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            if (xAccessPurpose != null) {
                 localVarHeaderParameter['X-Access-Purpose'] = String(xAccessPurpose);
             }
-
-            if (xRequestId !== undefined && xRequestId !== null) {
+            if (xRequestId != null) {
                 localVarHeaderParameter['X-Request-Id'] = String(xRequestId);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5730,7 +3648,6 @@ export const PersonControllerApiAxiosParamCreator = function (configuration?: Co
 
 /**
  * PersonControllerApi - functional programming interface
- * @export
  */
 export const PersonControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = PersonControllerApiAxiosParamCreator(configuration)
@@ -5743,9 +3660,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async addAddress(uid: string, addressRequestDTO: AddressRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async addAddress(uid: string, addressRequestDTO: AddressRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.addAddress(uid, addressRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.addAddress']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5755,9 +3674,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async addDetail(uid: string, personDetailRequestDTO: PersonDetailRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async addDetail(uid: string, personDetailRequestDTO: PersonDetailRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.addDetail(uid, personDetailRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.addDetail']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5767,9 +3688,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async addReligion(uid: string, religionRequestDTO: ReligionRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
+        async addReligion(uid: string, religionRequestDTO: ReligionRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<number>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.addReligion(uid, religionRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.addReligion']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5778,9 +3701,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async create(personCreateRequestDTO: PersonCreateRequestDTO, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UidResponseDTO>> {
+        async create(personCreateRequestDTO: PersonCreateRequestDTO, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UidResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.create(personCreateRequestDTO, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.create']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5790,9 +3715,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAddresses(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AddressResponseDTO>>> {
+        async getAddresses(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AddressResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getAddresses(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.getAddresses']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5802,9 +3729,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getDetails(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DetailResponseDTO>>> {
+        async getDetails(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DetailResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getDetails(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.getDetails']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5814,9 +3743,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getPerson(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonCompositeResponseDTO>> {
+        async getPerson(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonCompositeResponseDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getPerson(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.getPerson']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5826,9 +3757,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getReligion(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ReligionResponseDTO>>> {
+        async getReligion(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ReligionResponseDTO>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getReligion(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.getReligion']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5838,9 +3771,11 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pdf(uid: string, xAccessPurpose: string, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+        async pdf(uid: string, xAccessPurpose: string, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.pdf(uid, xAccessPurpose, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.pdf']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -5852,426 +3787,228 @@ export const PersonControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async search(xAccessPurpose: string, familyName?: string, pageStart?: number, pageSize?: number, xRequestId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PagedResultResponseDTOPersonSummaryDTO>> {
+        async search(xAccessPurpose: string, familyName?: string, pageStart?: number, pageSize?: number, xRequestId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PagedResultResponseDTOPersonSummaryDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.search(xAccessPurpose, familyName, pageStart, pageSize, xRequestId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PersonControllerApi.search']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * PersonControllerApi - factory interface
- * @export
  */
 export const PersonControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = PersonControllerApiFp(configuration)
     return {
         /**
          * 
-         * @param {string} uid 
-         * @param {AddressRequestDTO} addressRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiAddAddressRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addAddress(uid: string, addressRequestDTO: AddressRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.addAddress(uid, addressRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        addAddress(requestParameters: PersonControllerApiAddAddressRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.addAddress(requestParameters.uid, requestParameters.addressRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {PersonDetailRequestDTO} personDetailRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiAddDetailRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addDetail(uid: string, personDetailRequestDTO: PersonDetailRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.addDetail(uid, personDetailRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        addDetail(requestParameters: PersonControllerApiAddDetailRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.addDetail(requestParameters.uid, requestParameters.personDetailRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {ReligionRequestDTO} religionRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiAddReligionRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addReligion(uid: string, religionRequestDTO: ReligionRequestDTO, xRequestId?: string, options?: any): AxiosPromise<number> {
-            return localVarFp.addReligion(uid, religionRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        addReligion(requestParameters: PersonControllerApiAddReligionRequest, options?: RawAxiosRequestConfig): AxiosPromise<number> {
+            return localVarFp.addReligion(requestParameters.uid, requestParameters.religionRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {PersonCreateRequestDTO} personCreateRequestDTO 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiCreateRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        create(personCreateRequestDTO: PersonCreateRequestDTO, xRequestId?: string, options?: any): AxiosPromise<UidResponseDTO> {
-            return localVarFp.create(personCreateRequestDTO, xRequestId, options).then((request) => request(axios, basePath));
+        create(requestParameters: PersonControllerApiCreateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UidResponseDTO> {
+            return localVarFp.create(requestParameters.personCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiGetAddressesRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAddresses(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<Array<AddressResponseDTO>> {
-            return localVarFp.getAddresses(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getAddresses(requestParameters: PersonControllerApiGetAddressesRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<AddressResponseDTO>> {
+            return localVarFp.getAddresses(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiGetDetailsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDetails(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<Array<DetailResponseDTO>> {
-            return localVarFp.getDetails(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getDetails(requestParameters: PersonControllerApiGetDetailsRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<DetailResponseDTO>> {
+            return localVarFp.getDetails(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiGetPersonRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPerson(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<PersonCompositeResponseDTO> {
-            return localVarFp.getPerson(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getPerson(requestParameters: PersonControllerApiGetPersonRequest, options?: RawAxiosRequestConfig): AxiosPromise<PersonCompositeResponseDTO> {
+            return localVarFp.getPerson(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiGetReligionRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getReligion(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<Array<ReligionResponseDTO>> {
-            return localVarFp.getReligion(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        getReligion(requestParameters: PersonControllerApiGetReligionRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ReligionResponseDTO>> {
+            return localVarFp.getReligion(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} uid 
-         * @param {string} xAccessPurpose 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiPdfRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pdf(uid: string, xAccessPurpose: string, xRequestId?: string, options?: any): AxiosPromise<string> {
-            return localVarFp.pdf(uid, xAccessPurpose, xRequestId, options).then((request) => request(axios, basePath));
+        pdf(requestParameters: PersonControllerApiPdfRequest, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.pdf(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} xAccessPurpose 
-         * @param {string} [familyName] 
-         * @param {number} [pageStart] 
-         * @param {number} [pageSize] 
-         * @param {string} [xRequestId] 
+         * @param {PersonControllerApiSearchRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        search(xAccessPurpose: string, familyName?: string, pageStart?: number, pageSize?: number, xRequestId?: string, options?: any): AxiosPromise<PagedResultResponseDTOPersonSummaryDTO> {
-            return localVarFp.search(xAccessPurpose, familyName, pageStart, pageSize, xRequestId, options).then((request) => request(axios, basePath));
+        search(requestParameters: PersonControllerApiSearchRequest, options?: RawAxiosRequestConfig): AxiosPromise<PagedResultResponseDTOPersonSummaryDTO> {
+            return localVarFp.search(requestParameters.xAccessPurpose, requestParameters.familyName, requestParameters.pageStart, requestParameters.pageSize, requestParameters.xRequestId, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
  * Request parameters for addAddress operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiAddAddressRequest
  */
 export interface PersonControllerApiAddAddressRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddAddress
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {AddressRequestDTO}
-     * @memberof PersonControllerApiAddAddress
-     */
     readonly addressRequestDTO: AddressRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddAddress
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for addDetail operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiAddDetailRequest
  */
 export interface PersonControllerApiAddDetailRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddDetail
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {PersonDetailRequestDTO}
-     * @memberof PersonControllerApiAddDetail
-     */
     readonly personDetailRequestDTO: PersonDetailRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddDetail
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for addReligion operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiAddReligionRequest
  */
 export interface PersonControllerApiAddReligionRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddReligion
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {ReligionRequestDTO}
-     * @memberof PersonControllerApiAddReligion
-     */
     readonly religionRequestDTO: ReligionRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiAddReligion
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for create operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiCreateRequest
  */
 export interface PersonControllerApiCreateRequest {
-    /**
-     * 
-     * @type {PersonCreateRequestDTO}
-     * @memberof PersonControllerApiCreate
-     */
     readonly personCreateRequestDTO: PersonCreateRequestDTO
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiCreate
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getAddresses operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiGetAddressesRequest
  */
 export interface PersonControllerApiGetAddressesRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetAddresses
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetAddresses
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetAddresses
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getDetails operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiGetDetailsRequest
  */
 export interface PersonControllerApiGetDetailsRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetDetails
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetDetails
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetDetails
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getPerson operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiGetPersonRequest
  */
 export interface PersonControllerApiGetPersonRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetPerson
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetPerson
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetPerson
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for getReligion operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiGetReligionRequest
  */
 export interface PersonControllerApiGetReligionRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetReligion
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetReligion
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiGetReligion
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for pdf operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiPdfRequest
  */
 export interface PersonControllerApiPdfRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiPdf
-     */
     readonly uid: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiPdf
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiPdf
-     */
     readonly xRequestId?: string
 }
 
 /**
  * Request parameters for search operation in PersonControllerApi.
- * @export
- * @interface PersonControllerApiSearchRequest
  */
 export interface PersonControllerApiSearchRequest {
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiSearch
-     */
     readonly xAccessPurpose: string
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiSearch
-     */
     readonly familyName?: string
 
-    /**
-     * 
-     * @type {number}
-     * @memberof PersonControllerApiSearch
-     */
     readonly pageStart?: number
 
-    /**
-     * 
-     * @type {number}
-     * @memberof PersonControllerApiSearch
-     */
     readonly pageSize?: number
 
-    /**
-     * 
-     * @type {string}
-     * @memberof PersonControllerApiSearch
-     */
     readonly xRequestId?: string
 }
 
 /**
  * PersonControllerApi - object-oriented interface
- * @export
- * @class PersonControllerApi
- * @extends {BaseAPI}
  */
 export class PersonControllerApi extends BaseAPI {
     /**
@@ -6279,9 +4016,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiAddAddressRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public addAddress(requestParameters: PersonControllerApiAddAddressRequest, options?: AxiosRequestConfig) {
+    public addAddress(requestParameters: PersonControllerApiAddAddressRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).addAddress(requestParameters.uid, requestParameters.addressRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6290,9 +4026,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiAddDetailRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public addDetail(requestParameters: PersonControllerApiAddDetailRequest, options?: AxiosRequestConfig) {
+    public addDetail(requestParameters: PersonControllerApiAddDetailRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).addDetail(requestParameters.uid, requestParameters.personDetailRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6301,9 +4036,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiAddReligionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public addReligion(requestParameters: PersonControllerApiAddReligionRequest, options?: AxiosRequestConfig) {
+    public addReligion(requestParameters: PersonControllerApiAddReligionRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).addReligion(requestParameters.uid, requestParameters.religionRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6312,9 +4046,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiCreateRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public create(requestParameters: PersonControllerApiCreateRequest, options?: AxiosRequestConfig) {
+    public create(requestParameters: PersonControllerApiCreateRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).create(requestParameters.personCreateRequestDTO, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6323,9 +4056,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiGetAddressesRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public getAddresses(requestParameters: PersonControllerApiGetAddressesRequest, options?: AxiosRequestConfig) {
+    public getAddresses(requestParameters: PersonControllerApiGetAddressesRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).getAddresses(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6334,9 +4066,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiGetDetailsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public getDetails(requestParameters: PersonControllerApiGetDetailsRequest, options?: AxiosRequestConfig) {
+    public getDetails(requestParameters: PersonControllerApiGetDetailsRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).getDetails(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6345,9 +4076,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiGetPersonRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public getPerson(requestParameters: PersonControllerApiGetPersonRequest, options?: AxiosRequestConfig) {
+    public getPerson(requestParameters: PersonControllerApiGetPersonRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).getPerson(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6356,9 +4086,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiGetReligionRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public getReligion(requestParameters: PersonControllerApiGetReligionRequest, options?: AxiosRequestConfig) {
+    public getReligion(requestParameters: PersonControllerApiGetReligionRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).getReligion(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6367,9 +4096,8 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiPdfRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public pdf(requestParameters: PersonControllerApiPdfRequest, options?: AxiosRequestConfig) {
+    public pdf(requestParameters: PersonControllerApiPdfRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).pdf(requestParameters.uid, requestParameters.xAccessPurpose, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -6378,11 +4106,11 @@ export class PersonControllerApi extends BaseAPI {
      * @param {PersonControllerApiSearchRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof PersonControllerApi
      */
-    public search(requestParameters: PersonControllerApiSearchRequest, options?: AxiosRequestConfig) {
+    public search(requestParameters: PersonControllerApiSearchRequest, options?: RawAxiosRequestConfig) {
         return PersonControllerApiFp(this.configuration).search(requestParameters.xAccessPurpose, requestParameters.familyName, requestParameters.pageStart, requestParameters.pageSize, requestParameters.xRequestId, options).then((request) => request(this.axios, this.basePath));
     }
 }
+
 
 

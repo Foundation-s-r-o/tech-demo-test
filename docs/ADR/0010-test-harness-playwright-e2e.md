@@ -60,7 +60,9 @@ Beyond the basics the harness also gates JaCoCo minimum coverage (merged
 unit+IT), authz negatives via the seeded `user/user` `ROLE_USER` account,
 accessibility (`@axe-core/playwright`, serious/critical), and OpenAPI contract
 drift (live spec vs `ui/api-docs.json` in E2E; spec vs generated client in
-`./doctor` — springdoc pinned to `openapi_3_0` output, generator CLI to 6.0.1).
+`scripts/check_openapi_drift.sh`, run by `./doctor` and CircleCI; the springdoc output
+version and the generator version are set in `application.properties` and
+`ui/openapitools.json`).
 Rejected as over-engineering for a template: mutation testing, performance
 budgets, visual-regression snapshots.
 
