@@ -2,7 +2,7 @@
 # DAST: OWASP ZAP scan of the running API (TASKS.md task 54). Opt-in, not part of `mvnw verify`.
 #
 # Starts the API with the local,e2e profiles (in-memory H2) on port 8082, runs the ZAP plan
-# scripts/dast/zap-plan.yaml against it, writes docs/zap/zap-report.{json,html}, and stops the API.
+# scripts/dast/zap-plan.yaml against it, writes docs/zap/zap-report.{json,html} (git-ignored), and stops the API.
 #
 # ZAP: the local ZAP app (macOS /Applications/ZAP.app, or ZAP_CMD=/path/zap.sh), else the Docker
 # image ZAP_IMAGE. Prerequisites: Java 21 for the API, jq, and ZAP or Docker.
