@@ -51,5 +51,12 @@ echo
 echo "### Running security scans (Semgrep, Trivy, npm audit, FOSSA, SonarQube)"
 "$script_dir/scripts/security_scan.sh"
 
+# DAST is opt-in: it starts its own API and runs a ZAP active scan (several minutes).
+if [[ "${DOCTOR_DAST:-0}" == "1" ]]; then
+  echo
+  echo "### Running the DAST scan (OWASP ZAP)"
+  "$script_dir/scripts/dast_scan.sh"
+fi
+
 echo
 echo "### Project health check completed successfully."

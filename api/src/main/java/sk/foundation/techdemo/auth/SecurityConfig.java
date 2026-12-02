@@ -125,6 +125,9 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionRegistry sessionRegistry)
 			throws Exception {
 		CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+		// The SPA must read this cookie (double-submit), so it cannot be HttpOnly. SameSite=Lax matches
+		// the session cookie (server.servlet.session.cookie.same-site); the ZAP scan flagged its absence.
+		csrfTokenRepository.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
 		CsrfTokenRequestAttributeHandler csrfTokenRequestHandler = new CsrfTokenRequestAttributeHandler();
 		http
 				.cors(Customizer.withDefaults())

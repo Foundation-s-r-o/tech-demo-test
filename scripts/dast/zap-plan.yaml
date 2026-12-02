@@ -1,0 +1,41 @@
+# OWASP ZAP Automation Framework plan for scripts/dast_scan.sh (TASKS.md task 54).
+# Unauthenticated scan of the REST API: import the OpenAPI contract, passive scan, then a short
+# active scan. Environment variables: TARGET_API, OPENAPI_FILE, REPORT_DIR.
+env:
+  contexts:
+    - name: tech-demo-api
+      urls:
+        - ${TARGET_API}
+      includePaths:
+        - ${TARGET_API}/.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: openapi
+    parameters:
+      apiFile: ${OPENAPI_FILE}
+      targetUrl: ${TARGET_API}
+      context: tech-demo-api
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: tech-demo-api
+      maxRuleDurationInMins: 1
+      maxScanDurationInMins: 10
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: ${REPORT_DIR}
+      reportFile: zap-report.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: ${REPORT_DIR}
+      reportFile: zap-report.html

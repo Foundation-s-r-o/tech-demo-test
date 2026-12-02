@@ -90,8 +90,8 @@ Run each check at the stage where it pays off. CI (S3) repeats the local checks 
 | S1 Commit | every commit | UI changed: `cd ui && npm run lint`. Backend changed: `cd api && ./mvnw checkstyle:check test`. UI shell, routing, `index.html` or webpack changed: `npm run smoke`. Stories or `.storybook/` changed: `npm run smoke:storybook`. Controller or DTO changed: refresh the OpenAPI contract (see E2E conventions) and run `scripts/check_openapi_drift.sh`. |
 | S2 Before push, risky change | > 50 net lines (`git diff --stat` total); auth (`ui/src/common/auth/*`, backend `auth/`); API (`ui/src/api/*`, `ui/src/common/axiosClient.ts`, controllers, DTOs); routing; forms; backend `infrastructure/`; dependency files; PDF output (see "PDF output") | S1 checks, `cd api && ./mvnw clean verify`, and the full E2E suite `cd ui && npx playwright test`. Dependency files changed: `scripts/security_scan.sh pins trivy npm-audit fossa`. More than 50 lines or security-relevant code: `scripts/security_scan.sh semgrep sonar` (after `verify`). |
 | S3 Push | automatic | CircleCI: npm audit, lint, build, `mvn verify`, OpenAPI client drift, app and Storybook smoke, full E2E. GitHub Actions: `security.yml` (Semgrep, Python pins, Trivy), FOSSA scan, CodeQL; GitGuardian on PRs. Check the CI result at the end of the task. |
-| S4 Weekly | Monday | `security.yml` schedule (adds npm audit). Local launchd job `scripts/weekly_security_scan.sh` runs every step, including FOSSA and SonarQube (install with `scripts/install_weekly_scan.sh`). |
-| S5 Release | before every tag | `./doctor` (all checks above) and green S3 on the release commit. |
+| S4 Weekly | Monday | `security.yml` schedule (adds npm audit) and `dast.yml` (OWASP ZAP scan of the API, advisory). Local launchd job `scripts/weekly_security_scan.sh` runs every step, including FOSSA and SonarQube (install with `scripts/install_weekly_scan.sh`). |
+| S5 Release | before every tag | `DOCTOR_DAST=1 ./doctor` (all checks above plus the ZAP scan, `scripts/dast_scan.sh`) and green S3 on the release commit. |
 
 **Notes:**
 - `mvnw verify` runs integration tests on in-memory H2 only. A Docker or Testcontainers start is a regression. If `jacoco:check` trips (floor: `jacoco.line-coverage.minimum` in `api/pom.xml`), add tests; do not lower the floor.
@@ -196,6 +196,7 @@ Active workflows (`.github/workflows/`):
 | ---- | ------- | ------------ |
 | `fossa.yml` | push/PR on `main` | FOSSA license + vuln scan (scan-only, no test gate) |
 | `security.yml` | push/PR on `main`, Monday 05:00 UTC, manual | `scripts/security_scan.sh semgrep pins trivy` (blocking); the schedule adds `npm-audit` |
+| `dast.yml` | Monday 06:00 UTC, manual | `scripts/dast_scan.sh`: OWASP ZAP scan of the API, report as artifact; advisory until `DAST_STRICT=1` |
 
 GitHub-managed (not in `.github/workflows/`):
 - **CodeQL default setup** — runs on push/PR/weekly across `java-kotlin`,

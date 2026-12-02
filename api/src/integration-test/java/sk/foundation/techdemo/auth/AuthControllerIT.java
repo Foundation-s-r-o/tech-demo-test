@@ -48,6 +48,7 @@ class AuthControllerIT extends BaseIT {
 		mockMvc.perform(get("/api/auth/csrf"))
 				.andExpect(status().isOk())
 				.andExpect(cookie().exists("XSRF-TOKEN"))
+				.andExpect(cookie().sameSite("XSRF-TOKEN", "Lax"))
 				.andExpect(jsonPath("$.headerName").value("X-XSRF-TOKEN"));
 	}
 

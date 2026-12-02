@@ -102,6 +102,7 @@ Notes:
   database client therefore bypasses scoping and tamper-evidence. Re-add the in-DB controls on the
   PostgreSQL switch — see the **PostgreSQL re-hardening delta** in [`db/DESIGN.md`](db/DESIGN.md).
 - **Audit trail: fail closed, tamper-evident, not tamper-resistant.** Each audit entry hashes the full event: table, action, entity ID, actor, role, client address, request ID, legal basis, old and new row, and time (payload version 2; entries from before V9 keep version 1). A write audit joins the business transaction, so a failed audit write rolls the change back. A read-access entry commits in its own transaction before the data is returned; if it fails, the read fails without data. Limit: `verifyChain` detects an edit, insert or delete of single rows, but a database writer can recompute the whole chain and its head. Production closes this gap with external anchoring: publish the chain-head hash at a fixed interval to a store that the database writer cannot change (WORM object storage or a separate signed log), and compare the head with the latest anchor during verification (TASKS.md task 22).
+- **Dynamic testing.** `AuthorizationMatrixIT` (part of `mvnw verify`) sweeps every endpoint with every role and an anonymous caller. `scripts/dast_scan.sh` runs an unauthenticated OWASP ZAP scan (OpenAPI import, passive and active scan) against the API: weekly in `dast.yml`, and in `DOCTOR_DAST=1 ./doctor` before a release. It is advisory until the baseline is triaged; `DAST_STRICT=1` blocks on HIGH alerts. Not covered yet: an authenticated ZAP scan, the SPA, and `testssl.sh` against a deployed TLS endpoint (task 50).
 - **Request correlation and logs.** `TraceContextFilter` gives every request a W3C trace ID; it appears in every log line, in the `traceparent` response header, in the error dialog, and as the request ID of audit entries. Under `prod` the logs are ECS JSON on stdout. The MDC also holds the client address, which is personal data: the log retention and access rules for it belong to TASKS.md tasks 27 and 47.
 - **Outbound mail.** `MailService` sends over SMTP submission port 587 with mandatory STARTTLS and SMTP AUTH; credentials come from `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` (the secret store in production, TASKS.md task 49), the sender from `APP_MAIL_FROM`. `OutboundMail` rejects header injection (a line break in the subject, more than one recipient, an invalid address). Logs never contain the recipient or the text. Every deployed sender domain needs SPF, DKIM and DMARC (`p=quarantine` or stricter) before the first production mail, so that receivers can reject forged mail from the domain.
 - **National-id encryption keys.** The national identifier is stored AES-256-GCM-encrypted with a
@@ -112,6 +113,8 @@ Notes:
 
 ### Authorization matrix
 
+`AuthorizationMatrixIT` checks this table against the code: it calls every endpoint as every role and as an anonymous caller, and it fails on a new endpoint without an entry. Change the table and the test together.
+
 Registry authorization is enforced **server-side per operation** by method-level `@PreAuthorize`
 on the controllers (mirroring the contract's `x-required-roles`), plus service-layer office scoping
 for clerks; `SecurityConfig` handles only the public paths, `/actuator/**` (SUPERVISOR), and the
@@ -120,8 +123,8 @@ Authorities are `ROLE_<name>` for the six registry roles.
 
 | Area | Endpoints | Roles |
 | ---- | --------- | ----- |
-| Persons (write) | `POST /api/persons`, `…/details`, `…/addresses`, `…/religion` | CLERK, SUPERVISOR |
-| Persons (read) | `GET /api/persons`, `/{uid}`, `…/details/addresses/religion`, `/{uid}/pdf` | CLERK, SUPERVISOR, DPO_OFFICER |
+| Persons (write, extract) | `POST /api/persons`, `…/details`, `…/addresses`, `…/religion`; `GET /api/persons/{uid}/pdf` | CLERK, SUPERVISOR |
+| Persons (read) | `GET /api/persons`, `/{uid}`, `…/details/addresses/religion` | CLERK, SUPERVISOR, DPO_OFFICER |
 | Vital records (register) | `POST /api/{births,marriages,deaths}` | CLERK (own office), SUPERVISOR |
 | Vital records (amend) | `POST /api/{…}/{id}/amendments` (reason mandatory) | SUPERVISOR |
 | Vital records (read) | `GET /api/{births,marriages,deaths}/{id}` | CLERK (own office), SUPERVISOR, DPO_OFFICER |
