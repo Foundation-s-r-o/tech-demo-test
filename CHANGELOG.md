@@ -4,6 +4,8 @@ All notable changes per release. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Security
 
 - Audit chain covers the full event (actor, role, client address, request ID, legal basis, entity ID); audit writes fail closed with the business change, read-access entries commit in their own transaction (TASKS.md task 37).
@@ -12,6 +14,7 @@ All notable changes per release. Format: [Keep a Changelog](https://keepachangel
 - Request correlation with W3C `traceparent`; ECS JSON logs under `prod` (task 53).
 - Authorization-matrix sweep test and a weekly OWASP ZAP scan; the CSRF cookie now has `SameSite=Lax` (task 54).
 - HSTS header; Azure edge with WAF and TLS 1.2+ (task 50); Key Vault secret management (task 49).
+- The OWASP ZAP report is a CI artifact and no longer committed (it broke the Semgrep gate).
 
 ### Added
 
