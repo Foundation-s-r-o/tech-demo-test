@@ -141,3 +141,9 @@ variable "deploy_ip_ranges" {
   type        = list(string)
   default     = []
 }
+
+variable "jumpbox_ssh_public_key" {
+  description = "Break-glass SSH public key of the jumpbox (Entra ID login is the normal path); used only with enable_bastion."
+  type        = string
+  default     = ""
+}
