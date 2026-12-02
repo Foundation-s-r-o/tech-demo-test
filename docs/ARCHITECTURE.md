@@ -312,7 +312,7 @@ Each feature has a domain package (`registry`, `records`, `gdpr`, `auditlog`, `a
 1. `infrastructure` is the shared kernel. It depends on no feature package.
 2. No package cycles, counted per package (for example `registry` and `registry.api` are two packages). Feature roots are not slices: `registry.api` uses `gdpr` (consents) while `gdpr.api` uses `registry.api` (the GDPR export), and that is allowed.
 3. Domain packages depend only on `infrastructure` and on other domain packages: `registry` → `records` (portal eligibility needs death records), `auth` → `auditlog` (security events) and `auth` → `registry` (the profile-gated local seed accounts). A domain package never depends on an `api` package of a feature.
-4. Controllers call only their own feature's API service or domain service, plus `auth.CurrentUser` and `infrastructure.api`. They never use a JPA repository.
+4. Controllers call only their own feature's API service or domain service, plus `auth.CurrentUser` and `infrastructure.api`. As return types they may use the DTOs that rule 5 allows for their `api` package (for example `MeController` returns `auditlog.api.AccessLogEntryDTO`). They never use a JPA repository.
 5. An `api` package may use other features' domain packages and their API services or DTOs to compose a use case. Current cases: `gdpr.api` (Art. 15 export over registry, records and the access log), `registry.api` (consents, death records, access-log DTO).
 6. Every feature may use `auditlog` (`AuditService`, `AccessLogService`) and `auth` (`CurrentUser`, `Role`). Audit writes go through these services only.
 

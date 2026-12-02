@@ -261,12 +261,13 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Result: task 5 removed. CLAUDE.md states that applied migrations are immutable.
     - Verification (2026-12-02): OK. Comment: no gate enforces the immutability rule. `verify` and CI start on a fresh database, so an edited `V<n>__` file passes; task 75 adds the gate.
 
-40. **[High]** **[TOFIX]** Define the real dependency rules before ArchUnit.
+40. **[High]** **[Done]** Define the real dependency rules before ArchUnit.
     - Goal: architecture tests enforce rules the code follows. Task 12's "no cross-feature imports" conflicts with legitimate dependencies in `GdprApiService` and `RegistryPersonApiService`, and `docs/ARCHITECTURE.md` does not declare that rule.
     - Clarification: affects task 12.
     - How: document allowed dependency directions in `docs/ARCHITECTURE.md`, then enforce cycles, controller/repository boundaries and infrastructure direction.
     - Result: `docs/ARCHITECTURE.md` "Dependency rules" lists six rules derived from the import graph; task 12 now points at them. The one violation (`infrastructure.api` imported `auth.exception.UnauthorizedException`) is fixed: the exception moved to `infrastructure.api`.
     - Verification (2026-12-02): TOFIX. Rule 4 in `docs/ARCHITECTURE.md` allows a controller only its own feature's services, `auth.CurrentUser` and `infrastructure.api`, but `registry.api.MeController` imports `auditlog.api.AccessLogEntryDTO`. Rule 5 allows that DTO for an `api` package. Say in rule 4 that controllers may use the DTOs that rule 5 allows, or task 12's ArchUnit rule fails on `MeController`. Rules 1 and 3 match the code; `mvnw clean verify` and CI are green on 7fa2cd5.
+    - Fix (2026-12-02): rule 4 now allows controllers the DTOs that rule 5 allows for their `api` package, with `MeController` as the example. A controller-level import check confirms that no other controller imports another feature's package.
 
 41. **[High]** **[VERIFIED]** Design the PostgreSQL migration topology and invariant ownership.
     - Goal: one owner per invariant. Task 6 adds RLS, triggers, exclusion constraints and partitioning while the application still enforces the same rules.
