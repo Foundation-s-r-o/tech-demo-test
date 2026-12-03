@@ -33,6 +33,7 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
 7. Add MFA or stronger identity.
    - Goal: replace the demo-grade DB-backed login posture with production-grade account protection before real users rely on the service.
    - Clarification: source comments currently mark stronger identity as deferred. Keep feature code independent of a specific identity provider until the target is chosen.
+   - Clarification: MFA gets one switch (for example `app.security.mfa.enabled`), off in `local`, `it` and `e2e` so login tests need no second factor, on by default and in `prod`; `prod` refuses to start with it off. Details: task 76.
    - How: use Spring Security 7's native MFA (`@EnableMultiFactorAuthentication`) — one-time tokens, WebAuthn/passkeys, and TOTP modelled as progressive authority granting; no external IdP required. Keep an OIDC boundary open (`spring-boot-starter-oauth2-client`) so Keycloak/OIDC can be added later for SSO/federation without touching feature code. Store TOTP secrets / WebAuthn credentials via the deployment secret manager, never in the repo.
 
 8. Make the prod profile fail fast on incomplete configuration.
@@ -470,6 +471,12 @@ to `docs/ARCHITECTURE.md`, the ADRs, and `SECURITY.md`.
     - Goal: an edit, rename or delete of an existing `V<n>__` migration fails the gate before it reaches a persistent database.
     - Clarification: CLAUDE.md and ADR-0013 state the rule (task 39). `verify` and CI migrate a fresh database, so Flyway checksum validation never sees an edited migration.
     - How: a CI and `./doctor` check that fails when `git diff` against the last release tag modifies, renames or deletes a file under `api/src/main/resources/db/migration*`; additions pass.
+
+76. **[High]** Seed demo data and add login-and-browse Playwright tests.
+    - Goal: a fresh local start shows a populated registry, and the E2E suite proves login and navigation through every main screen.
+    - Clarification: the data is synthetic only (task 34 rule): invented names, fictitious national IDs in a valid format, nothing copied from any real system. Volumes: main tables (persons with detail and address, births, marriages, deaths) 2-5 rows each; supporting tables (religion, consent, data-subject request, disclosure, merge) 1-2 rows each. Codelists already come from V6. The seed is not a Flyway migration: migrations run in every profile including `prod` and are immutable (task 39). Task 61 (volume generator) stays separate; this seed is small and fixed.
+    - Clarification, MFA switch: MFA does not exist yet (task 7). Login tests must not need a second factor. Task 7 therefore adds one switch, for example `app.security.mfa.enabled`: on by default and in `prod`, off in `local`, `it` and `e2e`. `prod` refuses to start with the switch off (as in task 38). SECURITY.md lists the off state as a demo-mode caveat, and a `TODO:` at the config point names the switch, so it can be turned on later.
+    - How: a profile-gated seed initializer (`local | it | e2e`, as `LocalAdminInitializer`), deterministic and idempotent (it skips when persons exist). It writes through the domain services, so audit entries and the hash chain stay valid; no raw SQL inserts. A Playwright spec `test_browse.spec.ts`: log in with `login(page)` as admin and as one restricted role; open the person list, a person detail (detail, address, religion), vital records, GDPR and audit pages; assert seeded rows by stable `id` selectors; wrong password shows the error; logout returns to the login page. Extend `test_authentication.spec.ts` only where it has gaps. Update the E2E convention in CLAUDE.md: the seed is read-only for tests, and tests that change data still create their own rows. Verify at stage S2.
 
 ## Task discovery rules
 
