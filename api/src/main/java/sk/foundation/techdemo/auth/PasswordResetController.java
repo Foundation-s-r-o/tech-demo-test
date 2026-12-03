@@ -52,7 +52,8 @@ public class PasswordResetController {
 	public record ResetRequestDTO(@NotBlank @Email @Size(max = 320) String email) {
 	}
 
-	public record ResetConfirmDTO(@NotBlank @Size(max = 128) String token, @NotBlank String newPassword) {
+	public record ResetConfirmDTO(@NotBlank @Size(max = 128) String token,
+			@NotBlank @Size(max = PasswordPolicy.MAX_BYTES) String newPassword) {
 	}
 
 	/** Always 202 for a well-formed request: the answer never tells whether the address has an account. */

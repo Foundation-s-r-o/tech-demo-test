@@ -159,7 +159,7 @@ Self-service reset by email link (`PasswordResetService`, `PasswordResetControll
 - Events go to `AUDIT.SECURITY_EVENT`: `password_reset_requested`, `password_reset`, `rate_limited`. The actor is a username or empty, never an address or a token.
 - `APP_PUBLIC_URL` (the HTTPS origin of the SPA) is required under `prod`; the link is built from it.
 
-Password policy (`PasswordPolicy`; it applies to every password a user sets): 12 to 128 characters; at least three of lower case, upper case, digits and other characters; the username must not occur in it; it must not be on the common-password block list; it must differ from the current and the four previous passwords (`PASSWORD_HISTORY`). The seeded demo accounts below predate the policy and do not meet it.
+Password policy (`PasswordPolicy`; it applies to every password a user sets): at least 12 characters and at most 72 bytes in UTF-8 (the BCrypt input limit; a character with diacritics takes two bytes); at least three of lower case, upper case, digits and other characters; the username must not occur in it; it must not be on the common-password block list; it must differ from the current and the four previous passwords (`PASSWORD_HISTORY`). The seeded demo accounts below predate the policy and do not meet it.
 
 ## Local test accounts and production provisioning
 

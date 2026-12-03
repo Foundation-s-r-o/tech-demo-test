@@ -138,7 +138,7 @@
             "backToLogin": "Späť na prihlásenie",
             "violations": {
                 "too_short": "Heslo je kratšie ako 12 znakov.",
-                "too_long": "Heslo je dlhšie ako 128 znakov.",
+                "too_long": "Heslo je príliš dlhé: najviac 72 bajtov, znak s diakritikou zaberá dva.",
                 "too_few_classes": "Heslo neobsahuje aspoň 3 skupiny znakov.",
                 "contains_username": "Heslo obsahuje prihlasovacie meno.",
                 "too_common": "Heslo je príliš bežné.",

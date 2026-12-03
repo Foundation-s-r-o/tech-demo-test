@@ -80,6 +80,16 @@ public class PasswordResetService {
 			return;
 		}
 		User user = account.get();
+		OutboundMail mail;
+		try {
+			mail = new OutboundMail(user.getEmail(), "Obnovenie hesla", "");
+		} catch (IllegalArgumentException e) {
+			// A 500 here would reveal that the account exists. The caller answers 202 as for an
+			// unknown address, and the event tells the operator to correct the stored address.
+			events.record(AccountEventRecorder.RESET_REQUESTED, "warning", user.getUsername(), sourceAddr,
+					"stored address is not valid");
+			return;
+		}
 		LocalDateTime now = LocalDateTime.now(clock);
 		for (PasswordResetToken older : tokenRepository.findByUserIdAndUsedAtIsNull(user.getId())) {
 			older.setUsedAt(now);
@@ -92,7 +102,7 @@ public class PasswordResetService {
 		token.setExpiresAt(now.plus(ttl));
 		tokenRepository.save(token);
 		events.record(AccountEventRecorder.RESET_REQUESTED, "info", user.getUsername(), sourceAddr, "link sent");
-		mailService.send(new OutboundMail(user.getEmail(), "Obnovenie hesla", mailText(rawToken)));
+		mailService.send(new OutboundMail(mail.to(), mail.subject(), mailText(rawToken)));
 	}
 
 	/**
@@ -117,6 +127,9 @@ public class PasswordResetService {
 		if (!violations.isEmpty()) {
 			throw new PasswordPolicyException(violations);
 		}
+		if (tokenRepository.markUsed(token.getTokenId(), now) != 1) {
+			throw new InvalidResetTokenException();
+		}
 
 		PasswordHistory previous = new PasswordHistory();
 		previous.setUserId(user.getId());
@@ -127,7 +140,6 @@ public class PasswordResetService {
 		user.setPassword(passwordEncoder.encode(newPassword));
 		user.setPasswordChangedAt(now);
 		userRepository.save(user);
-		token.setUsedAt(now);
 		expireSessions(user.getUsername());
 		events.record(AccountEventRecorder.RESET, "info", user.getUsername(), sourceAddr, "password changed");
 	}

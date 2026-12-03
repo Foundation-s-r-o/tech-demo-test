@@ -32,6 +32,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import sk.foundation.techdemo.BaseIT;
 import sk.foundation.techdemo.auditlog.SecurityEventRepository;
@@ -60,6 +62,10 @@ class PasswordResetIT extends BaseIT {
 	private SecurityEventRepository securityEventRepository;
 	@Autowired
 	private PasswordEncoder passwordEncoder;
+	@Autowired
+	private PlatformTransactionManager transactionManager;
+	@Autowired
+	private PasswordResetService passwordResetService;
 
 	private String username;
 	private String email;
@@ -149,6 +155,58 @@ class PasswordResetIT extends BaseIT {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.violations[0]").value("reused"));
 		mockMvc.perform(confirm(token, NEW_PASSWORD, "10.1.0.5")).andExpect(status().isNoContent());
+	}
+
+	@Test
+	void rejectsAPasswordOverSeventyTwoBytesAndKeepsTheToken() throws Exception {
+		// given: 38 characters, 73 bytes in UTF-8. BCrypt rejects more than 72 bytes.
+		String token = requestToken(email, "10.1.0.8");
+		String tooLong = "Ab1" + "\u010d".repeat(35);
+
+		// when / then
+		mockMvc.perform(confirm(token, tooLong, "10.1.0.8"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.violations[0]").value("too_long"));
+		mockMvc.perform(confirm(token, NEW_PASSWORD, "10.1.0.8")).andExpect(status().isNoContent());
+	}
+
+	@Test
+	void aTokenIsMarkedUsedOnlyOnce() throws Exception {
+		// given
+		String raw = requestToken(email, "10.1.0.9");
+		Long tokenId = tokenRepository.findAll().stream()
+				.filter(t -> PasswordResetService.hash(raw).equals(t.getTokenHash()))
+				.findFirst().orElseThrow().getTokenId();
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+
+		// when: two confirmations race for the same token
+		Integer first = tx.execute(status -> tokenRepository.markUsed(tokenId, LocalDateTime.now()));
+		Integer second = tx.execute(status -> tokenRepository.markUsed(tokenId, LocalDateTime.now()));
+
+		// then: only the first one wins, and the HTTP confirmation fails
+		assertEquals(1, first);
+		assertEquals(0, second);
+		mockMvc.perform(confirm(raw, NEW_PASSWORD, "10.1.0.9"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("invalid_token"));
+	}
+
+	@Test
+	void anInvalidStoredAddressEndsTheRequestWithoutMail() {
+		// given: a stored address that the mail layer rejects (two recipients)
+		String stored = username + "@example.org, other@example.org";
+		User user = userRepository.findByUsername(username).orElseThrow();
+		user.setEmail(stored);
+		userRepository.save(user);
+		clearInvocations(mailService);
+
+		// when: the service call returns normally, so the controller answers 202 as for an unknown address
+		passwordResetService.request(stored, "10.1.0.10");
+
+		// then
+		verify(mailService, never()).send(any());
+		assertTrue(securityEventRepository.findAll().stream()
+				.anyMatch(e -> username.equals(e.getActor()) && "warning".equals(e.getSeverity())));
 	}
 
 	@Test

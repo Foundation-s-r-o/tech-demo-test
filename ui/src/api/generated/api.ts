@@ -139,9 +139,9 @@ export interface ConsentResponseDTO {
     'withdrawnAt'?: string;
 }
 export interface CsrfToken {
-    'headerName'?: string;
     'parameterName'?: string;
     'token'?: string;
+    'headerName'?: string;
 }
 export interface DeathRequestDTO {
     'officeCode': string;

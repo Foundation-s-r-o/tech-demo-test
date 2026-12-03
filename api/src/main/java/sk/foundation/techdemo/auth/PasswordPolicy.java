@@ -1,5 +1,6 @@
 package sk.foundation.techdemo.auth;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -12,7 +13,8 @@ import org.springframework.stereotype.Component;
  * messages, so that the UI can translate them.
  *
  * <ul>
- * <li>{@code too_short} / {@code too_long}: 12 to 128 characters.</li>
+ * <li>{@code too_short} / {@code too_long}: at least 12 characters and at most 72 bytes in UTF-8.
+ * BCrypt rejects a longer input, so a character with diacritics counts as two bytes.</li>
  * <li>{@code too_few_classes}: at least three of lower case, upper case, digit, other.</li>
  * <li>{@code contains_username}: the username must not occur in the password.</li>
  * <li>{@code too_common}: the password is on the common-password block list.</li>
@@ -23,7 +25,7 @@ import org.springframework.stereotype.Component;
 public class PasswordPolicy {
 
 	static final int MIN_LENGTH = 12;
-	static final int MAX_LENGTH = 128;
+	static final int MAX_BYTES = 72;
 	static final int MIN_CLASSES = 3;
 
 	/** A short block list of passwords that pass the class rule but appear in every breach corpus. */
@@ -37,7 +39,7 @@ public class PasswordPolicy {
 			violations.add("too_short");
 			return violations;
 		}
-		if (password.length() > MAX_LENGTH) {
+		if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
 			violations.add("too_long");
 		}
 		if (characterClasses(password) < MIN_CLASSES) {
