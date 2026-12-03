@@ -45,7 +45,7 @@ Rotation: every secret at least once a year, and at once on a suspected compromi
 
 ## Monitoring and alerts
 
-`monitoring.tf`: Application Insights (workspace-based) with the Java agent (`ApplicationInsightsAgent_EXTENSION_VERSION=~3`), and a Log Analytics workspace that also receives the diagnostic logs of the web app, PostgreSQL, Key Vault and Front Door with its WAF. Production exposes only `/actuator/health`; the agent reads the Micrometer metrics inside the JVM, so no metrics endpoint is published.
+`monitoring.tf`: Application Insights (workspace-based) with the Java agent (`ApplicationInsightsAgent_EXTENSION_VERSION=~3`), and a Log Analytics workspace that also receives the diagnostic logs of the web app, PostgreSQL, Key Vault, Front Door with its WAF, and Bastion (session audit, when enabled). Production exposes only `/actuator/health`; the agent reads the Micrometer metrics inside the JVM, so no metrics endpoint is published.
 
 Every alert mails `alert_emails` through one action group:
 
@@ -79,4 +79,4 @@ Recovery is a cold rebuild: `terraform apply` into an empty resource group or re
 
 ## Break-glass access
 
-Bastion (`enable_bastion = true`) with a private jumpbox VM is the only administrative entry into the VNet. Members of the PostgreSQL admin group sign in with Entra ID: `az network bastion ssh --name bas-<prefix>-<env> -g rg-<prefix>-<env> --target-resource-id <jumpbox id> --auth-type AAD`. The `breakglass` SSH key (`jumpbox_ssh_public_key`) is for an Entra ID outage only; keep its private key offline with the break-glass accounts. PostgreSQL administration uses the Entra ID group through PIM. The password administrator `pgadmin` exists because the service requires one; Terraform generates its password per apply as a write-only value, so it is in no file and no state. To rotate it, increase `postgres_admin_password_version` and apply.
+Bastion (`enable_bastion = true`) with a private jumpbox VM is the only administrative entry into the VNet. Members of the PostgreSQL admin group sign in with Entra ID as ordinary users without sudo (role Virtual Machine User Login): `az network bastion ssh --name bas-<prefix>-<env> -g rg-<prefix>-<env> --target-resource-id <jumpbox id> --auth-type AAD`. The `breakglass` SSH key (`jumpbox_ssh_public_key`) is the only administrator access to the VM, for an Entra ID outage or VM maintenance; keep its private key offline with the break-glass accounts. PostgreSQL administration uses the Entra ID group through PIM. The password administrator `pgadmin` exists because the service requires one; Terraform generates its password per apply as a write-only value, so it is in no file and no state. To rotate it, increase `postgres_admin_password_version` and apply.

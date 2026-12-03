@@ -42,8 +42,9 @@ resource "azurerm_postgresql_flexible_server" "main" {
 
   authentication {
     active_directory_auth_enabled = true
-    password_auth_enabled         = true
-    tenant_id                     = data.azurerm_client_config.current.tenant_id
+    # TODO: disable password authentication when the app connects with managed-identity tokens (TASKS.md task 6).
+    password_auth_enabled = true
+    tenant_id             = data.azurerm_client_config.current.tenant_id
   }
 
   dynamic "high_availability" {

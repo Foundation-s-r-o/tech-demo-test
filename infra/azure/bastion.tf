@@ -38,13 +38,14 @@ resource "azurerm_bastion_host" "main" {
 }
 
 # Jumpbox behind Bastion: no public IP; operators sign in with Entra ID (AADSSHLoginForLinux) and
-# reach PostgreSQL and Key Vault through the VNet. The PostgreSQL admin group gets the VM login role.
+# reach PostgreSQL and Key Vault through the VNet. The PostgreSQL admin group gets the VM user login role
+# without sudo; the break-glass key is the only administrator access to the VM.
 resource "azurerm_subnet" "admin" {
   count                = var.enable_bastion ? 1 : 0
   name                 = "snet-admin"
   resource_group_name  = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
-  address_prefixes     = [cidrsubnet(var.address_space, 8, 4)]
+  address_prefixes     = [cidrsubnet(var.address_space, 8, 5)] # 8,4 holds AzureBastionSubnet (10,16)
 }
 
 resource "azurerm_network_interface" "jumpbox" {
@@ -118,7 +119,18 @@ resource "azurerm_virtual_machine_extension" "jumpbox_entra_login" {
 resource "azurerm_role_assignment" "jumpbox_login" {
   count                = var.enable_bastion ? 1 : 0
   scope                = azurerm_linux_virtual_machine.jumpbox[0].id
-  role_definition_name = "Virtual Machine Administrator Login"
+  role_definition_name = "Virtual Machine User Login"
   principal_id         = var.postgres_entra_admin_object_id
   principal_type       = "Group"
+}
+
+# Bastion audit logs record every session (who, when, which target). Entra ID sign-in logs record
+# the SSH sign-ins to the jumpbox.
+resource "azurerm_monitor_diagnostic_setting" "bastion" {
+  count                      = var.enable_bastion ? 1 : 0
+  name                       = "to-log-analytics"
+  target_resource_id         = azurerm_bastion_host.main[0].id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  enabled_log { category = "BastionAuditLogs" }
+  enabled_metric { category = "AllMetrics" }
 }

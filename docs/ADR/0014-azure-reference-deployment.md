@@ -39,7 +39,7 @@ Chosen option: **Azure**. Every control that the production tasks require exists
 | Secrets | Key Vault per environment (RBAC, soft delete, purge protection, private endpoint, no public access); the app reads secrets through Key Vault references with its system-assigned managed identity | 49 |
 | Edge | Front Door Premium: HTTPS only, TLS 1.2 minimum, managed certificate, WAF in prevention mode (managed rule set, per-IP rate rule); App Service access restrictions accept only the Front Door service tag with this profile's `X-Azure-FDID` header | 50 |
 | Monitoring | Application Insights (Java agent, collects Micrometer metrics in-process), Log Analytics, metric and log alerts to an action group | 57 |
-| Admin access | Azure Bastion for the rare direct access; just-in-time privileged roles (PIM) and break-glass accounts in Entra ID, outside this Terraform | 55 |
+| Admin access | Optional Azure Bastion with a private jumpbox for the rare direct access: Entra ID SSH sign-in for the PostgreSQL admin group (VM user login, no sudo), a break-glass SSH key kept offline, Bastion audit logs in Log Analytics; just-in-time privileged roles (PIM) and break-glass accounts in Entra ID, outside this Terraform | 55 |
 | IaC | Terraform in `infra/azure`, remote state per environment, plan and apply behind a two-person review | 55 |
 
 ### Scope of the reference
