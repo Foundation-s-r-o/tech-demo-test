@@ -69,7 +69,7 @@ Every release tag produces one package on the GitHub release: `tech-demo-vX.Y.Z.
 
 1. Download both files from the release. Your public IP must be in `deploy_ip_ranges`.
 2. `scripts/deploy/deploy.sh <env> tech-demo-vX.Y.Z.jar https://<public host>`: verifies the checksum, deploys to the `staging` slot, waits for its health check, swaps staging and production, and checks production through Front Door.
-3. On a failure after the swap: `scripts/deploy/rollback.sh <env> https://<public host>` swaps back. The previous release stays in the staging slot until the next deployment.
+3. On a failure after the swap: `scripts/deploy/rollback.sh <env> https://<public host>` swaps back. It swaps only when the staging slot holds the previous release that `deploy.sh` recorded after a healthy swap (`ROLLBACK_READY`), and that release is healthy. It refuses after a failed deployment, after the first deployment and after a rollback; then deploy the wanted release package with `deploy.sh`.
 
 The database is never rolled back. A release must work on the schema of the next release (expand, then contract), so that a rollback needs no migration. The scripts document their own options.
 
