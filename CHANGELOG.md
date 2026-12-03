@@ -4,6 +4,19 @@ All notable changes per release. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Security
+
+- A religion read logs the Art. 9 legal basis of the returned rows in the access log instead of the default basis (task 37).
+- Passwords are limited to 72 UTF-8 bytes (the BCrypt input limit); a longer password ended the reset with 500. A reset token is spent with a conditional update, so two concurrent requests cannot both use it. An invalid stored address no longer reveals the account through a 500 (task 52).
+- Jumpbox sign-in without sudo (Virtual Machine User Login); Bastion audit logs go to Log Analytics (task 55).
+
+### Fixed
+
+- The admin subnet no longer overlaps the Bastion subnet, so `terraform apply` with `enable_bastion = true` succeeds (task 55).
+- `rollback.sh` swaps only a healthy previous release that `deploy.sh` recorded; it refuses after a failed deploy, a first deploy or a second rollback (task 56).
+
 ## [0.3.0] - 2026-12-02
 
 ### Security
