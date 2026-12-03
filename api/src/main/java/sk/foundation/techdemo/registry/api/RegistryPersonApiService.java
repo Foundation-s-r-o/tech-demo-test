@@ -256,12 +256,17 @@ public class RegistryPersonApiService {
 	@Transactional(readOnly = true)
 	public List<ReligionResponseDTO> getReligion(String uid, String purpose, String requestId) {
 		ensureExists(uid);
-		logAccess(uid, purpose, "religion", requestId);
-		return religionRepository.findByPersonUidAndSupersededAtIsNull(uid).stream()
+		List<PersonReligion> rows = religionRepository.findByPersonUidAndSupersededAtIsNull(uid).stream()
 				.sorted(Comparator.comparing(PersonReligion::getValidFrom)
 						.thenComparing(PersonReligion::getPersonReligionId))
-				.map(RegistryPersonApiService::toReligionDto)
 				.toList();
+		// Religion is Art. 9 data, and each row carries its own legal basis. The access entry
+		// records the bases of the rows that the read returns. An empty result reveals only
+		// that no row exists, so it falls back to the default basis.
+		String legalBasis = rows.stream().map(PersonReligion::getLegalBasis).distinct().sorted()
+				.reduce((a, b) -> a + "," + b).orElse(LegalBasis.LEGAL_OBLIGATION);
+		logAccess(uid, purpose, "religion", requestId, legalBasis);
+		return rows.stream().map(RegistryPersonApiService::toReligionDto).toList();
 	}
 
 	@Transactional(readOnly = true)
