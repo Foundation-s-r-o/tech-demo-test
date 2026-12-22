@@ -203,7 +203,103 @@ class RegistryRecordsApiIT extends BaseIT {
 				.andExpect(jsonPath("$.causeOfDeathIcd10").value("I21"));
 	}
 
+	@Test
+	@WithUserDetails("admin")
+	void deathAmendmentSupersedesThePreviousVersion() throws Exception {
+		// given
+		String person = createPerson();
+		String original = registerDeath(person);
+
+		// when: without a reason the amendment is rejected, with a reason it creates a new version
+		amend("/api/deaths", original, deathJson(1, person, "2022-03-04", null), 409);
+		String amended = amend("/api/deaths", original, deathJson(1, person, "2022-03-04", "corrected date"), 201);
+
+		// then: the new version carries the change and points to the original
+		mockMvc.perform(get("/api/deaths/{id}", amended).header(PURPOSE, "lookup").accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dateOfDeath").value("2022-03-04"))
+				.andExpect(jsonPath("$.supersedesId").value(original))
+				.andExpect(jsonPath("$.supersededAt").isEmpty())
+				.andExpect(jsonPath("$.amendmentReason").value("corrected date"))
+				.andExpect(jsonPath("$.approvedBy").value("admin"));
+		// then: the original keeps its data and is closed for amendments
+		mockMvc.perform(get("/api/deaths/{id}", original).header(PURPOSE, "lookup").accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dateOfDeath").value("2022-03-03"))
+				.andExpect(jsonPath("$.supersededAt").isNotEmpty());
+		amend("/api/deaths", original, deathJson(1, person, "2022-03-05", "second fix"), 409);
+	}
+
+	@Test
+	@WithUserDetails("admin")
+	void deathAmendmentOntoAnotherRecordsRegistryNumberIsRejected() throws Exception {
+		String person = createPerson();
+		String recordA = registerDeath(person); // holds entry 1
+		register("/api/deaths", deathJson(2, createPerson(), "2022-03-03", null));
+		amend("/api/deaths", recordA, deathJson(2, person, "2022-03-03", "collide"), 409);
+	}
+
+	@Test
+	@WithUserDetails("admin")
+	void marriageAmendmentSupersedesThePreviousVersion() throws Exception {
+		// given
+		String spouse1 = createPerson();
+		String spouse2 = createPerson();
+		String original = registerMarriage(spouse1, spouse2);
+
+		// when: without a reason the amendment is rejected, with a reason it creates a new version
+		amend("/api/marriages", original, marriageJson(1, spouse1, spouse2, "2015-06-02", null), 409);
+		String amended = amend("/api/marriages", original,
+				marriageJson(1, spouse1, spouse2, "2015-06-02", "corrected date"), 201);
+
+		// then: the new version carries the change and points to the original
+		mockMvc.perform(get("/api/marriages/{id}", amended).header(PURPOSE, "lookup")
+				.accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.marriageDate").value("2015-06-02"))
+				.andExpect(jsonPath("$.supersedesId").value(original))
+				.andExpect(jsonPath("$.supersededAt").isEmpty())
+				.andExpect(jsonPath("$.amendmentReason").value("corrected date"))
+				.andExpect(jsonPath("$.approvedBy").value("admin"));
+		// then: the original keeps its data and is closed for amendments
+		mockMvc.perform(get("/api/marriages/{id}", original).header(PURPOSE, "lookup")
+				.accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.marriageDate").value("2015-06-01"))
+				.andExpect(jsonPath("$.supersededAt").isNotEmpty());
+		amend("/api/marriages", original, marriageJson(1, spouse1, spouse2, "2015-06-03", "second fix"), 409);
+	}
+
+	@Test
+	@WithUserDetails("admin")
+	void marriageAmendmentOntoAnotherRecordsRegistryNumberIsRejected() throws Exception {
+		String spouse1 = createPerson();
+		String spouse2 = createPerson();
+		String recordA = registerMarriage(spouse1, spouse2); // holds entry 1
+		register("/api/marriages", marriageJson(2, createPerson(), createPerson(), "2015-06-01", null));
+		amend("/api/marriages", recordA, marriageJson(2, spouse1, spouse2, "2015-06-01", "collide"), 409);
+	}
+
 	// --- helpers -------------------------------------------------------------
+
+	private String amend(String api, String id, String body, int expectedStatus) throws Exception {
+		MvcResult result = mockMvc.perform(post(api + "/{id}/amendments", id).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().is(expectedStatus))
+				.andReturn();
+		return expectedStatus == 201 ? recordId(result) : null;
+	}
+
+	private String register(String api, String body) throws Exception {
+		return recordId(mockMvc.perform(post(api).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isCreated())
+				.andReturn());
+	}
+
+	private String recordId(MvcResult result) throws Exception {
+		return objectMapper.readTree(result.getResponse().getContentAsString()).get("recordId").asString();
+	}
 
 	private String createPerson() throws Exception {
 		MvcResult result = mockMvc.perform(post("/api/persons").with(csrf())
@@ -225,24 +321,27 @@ class RegistryRecordsApiIT extends BaseIT {
 	}
 
 	private String registerMarriage(String spouse1, String spouse2) throws Exception {
-		String body = "{\"officeCode\":\"" + OTHER_OFFICE + "\",\"bookYear\":2015,\"entryNo\":1,\"spouse1Uid\":\""
-				+ spouse1 + "\",\"spouse2Uid\":\"" + spouse2 + "\",\"marriageDate\":\"2015-06-01\","
-				+ "\"marriageForm\":\"civil\"}";
-		MvcResult result = mockMvc.perform(post("/api/marriages").with(csrf())
-				.contentType(MediaType.APPLICATION_JSON).content(body))
-				.andExpect(status().isCreated())
-				.andReturn();
-		return objectMapper.readTree(result.getResponse().getContentAsString()).get("recordId").asString();
+		return register("/api/marriages", marriageJson(1, spouse1, spouse2, "2015-06-01", null));
 	}
 
 	private String registerDeath(String personUid) throws Exception {
-		String body = "{\"officeCode\":\"" + OTHER_OFFICE + "\",\"bookYear\":2022,\"entryNo\":1,\"personUid\":\""
-				+ personUid + "\",\"dateOfDeath\":\"2022-03-03\",\"declaredByCourt\":false}";
-		MvcResult result = mockMvc.perform(post("/api/deaths").with(csrf())
-				.contentType(MediaType.APPLICATION_JSON).content(body))
-				.andExpect(status().isCreated())
-				.andReturn();
-		return objectMapper.readTree(result.getResponse().getContentAsString()).get("recordId").asString();
+		return register("/api/deaths", deathJson(1, personUid, "2022-03-03", null));
+	}
+
+	private static String marriageJson(int entry, String spouse1, String spouse2, String date, String reason) {
+		return "{\"officeCode\":\"" + OTHER_OFFICE + "\",\"bookYear\":2015,\"entryNo\":" + entry
+				+ ",\"spouse1Uid\":\"" + spouse1 + "\",\"spouse2Uid\":\"" + spouse2 + "\",\"marriageDate\":\""
+				+ date + "\",\"marriageForm\":\"civil\"" + reasonJson(reason) + "}";
+	}
+
+	private static String deathJson(int entry, String personUid, String date, String reason) {
+		return "{\"officeCode\":\"" + OTHER_OFFICE + "\",\"bookYear\":2022,\"entryNo\":" + entry
+				+ ",\"personUid\":\"" + personUid + "\",\"dateOfDeath\":\"" + date
+				+ "\",\"declaredByCourt\":false" + reasonJson(reason) + "}";
+	}
+
+	private static String reasonJson(String reason) {
+		return reason == null ? "" : ",\"amendmentReason\":\"" + reason + "\"";
 	}
 
 	private static String birthJson(String office, int year, int entry, String childUid) {

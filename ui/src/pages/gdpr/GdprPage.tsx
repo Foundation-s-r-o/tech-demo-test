@@ -79,6 +79,7 @@ export default function GdprPage() {
                 <input
                     id="gdpr_dsr_type"
                     className="form-control"
+                    aria-label={t('component.gdpr.requestType')}
                     value={requestType}
                     onChange={(e) => setRequestType(e.target.value)} />
                 <FndtButton id="gdpr_dsr_create" variant="secondary" onClick={fileRequest}>

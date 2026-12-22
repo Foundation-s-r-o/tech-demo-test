@@ -1,7 +1,7 @@
 import { expect, test, Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { BASE_URL } from './vars'
-import { login } from './helpers/auth'
+import { ADMIN_CREDENTIALS, Credentials, DPO_CREDENTIALS, login } from './helpers/auth'
 
 /**
  * Accessibility smoke over the app's primary pages using axe-core.
@@ -14,6 +14,15 @@ import { login } from './helpers/auth'
  */
 
 type ColorMode = 'light' | 'dark'
+
+// One stable element per page shows that the page is rendered before the scan.
+const FORM_PAGES: { name: string; path: string; ready: string; credentials: Credentials }[] = [
+    { name: 'Births', path: '/records/births', ready: '#BirthForm_officeCode', credentials: ADMIN_CREDENTIALS },
+    { name: 'Marriages', path: '/records/marriages', ready: '#MarriageForm_officeCode', credentials: ADMIN_CREDENTIALS },
+    { name: 'Deaths', path: '/records/deaths', ready: '#DeathForm_officeCode', credentials: ADMIN_CREDENTIALS },
+    { name: 'GDPR', path: '/gdpr', ready: '#gdpr_person_uid', credentials: DPO_CREDENTIALS },
+    { name: 'Audit', path: '/audit', ready: '#app-content-title', credentials: DPO_CREDENTIALS },
+]
 
 async function expectNoSeriousViolations(page: Page, pageName: string): Promise<void> {
     const results = await new AxeBuilder({ page })
@@ -78,6 +87,15 @@ for (const mode of ['light'] as ColorMode[]) {
             await expect(page.locator('#PersonCreateForm_givenNames')).toBeVisible()
             await expectNoSeriousViolations(page, `persons add (${mode})`)
         })
+
+        for (const { name, path, ready, credentials } of FORM_PAGES) {
+            test(`${name} page has no serious a11y violations (${mode})`, async ({ page }) => {
+                await login(page, credentials)
+                await page.goto(BASE_URL + path)
+                await expect(page.locator(ready)).toBeVisible()
+                await expectNoSeriousViolations(page, `${name} (${mode})`)
+            })
+        }
     })
 }
 

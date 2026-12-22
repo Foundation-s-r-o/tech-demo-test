@@ -124,6 +124,34 @@ class RegistryGdprAuditIT extends BaseIT {
 
 	@Test
 	@WithUserDetails("dpo")
+	void consentListShowsOnlyThePersonsConsentsAndTheirWithdrawal() throws Exception {
+		// given
+		String uid = persistPerson();
+		Long consentId = createConsent(uid);
+		createConsent(persistPerson());
+
+		// then: an active consent of this person only
+		mockMvc.perform(get("/api/gdpr/consents").param("personUid", uid).accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].consentId").value(consentId))
+				.andExpect(jsonPath("$[0].personUid").value(uid))
+				.andExpect(jsonPath("$[0].purpose").value("religion"))
+				.andExpect(jsonPath("$[0].withdrawnAt").isEmpty());
+
+		// when
+		mockMvc.perform(post("/api/gdpr/consents/{id}/withdrawal", consentId).with(csrf()))
+				.andExpect(status().isOk());
+
+		// then: the consent stays listed and is marked as withdrawn
+		mockMvc.perform(get("/api/gdpr/consents").param("personUid", uid).accept(MediaType.APPLICATION_JSON))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].withdrawnAt").isNotEmpty());
+	}
+
+	@Test
+	@WithUserDetails("dpo")
 	void auditAndAccessEntriesCarryTheLegalBasis() throws Exception {
 		// given
 		String uid = persistPerson();

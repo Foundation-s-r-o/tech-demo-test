@@ -94,6 +94,7 @@
             "export": "Export údajov (čl. 15)",
             "requests": "Žiadosti dotknutých osôb",
             "requesterRef": "Číslo podania",
+            "requestType": "Typ žiadosti",
             "due": "Termín",
             "consents": "Súhlasy",
             "purpose": "Účel",
