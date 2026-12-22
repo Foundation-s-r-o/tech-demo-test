@@ -4,4 +4,4 @@
 requests>=2.33.0
 # Security minimums for transitive dependencies. Tools that resolve this file directly (FOSSA) must not pick older versions.
 urllib3>=2.7.0
-idna>=3.15
+idna>=3.22
