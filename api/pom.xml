@@ -25,7 +25,7 @@
 		<!-- Java 21 LTS. Boot 4 supports 17-25; the build is verified green on 25 too,
 		     but 21 is the project default (broadly installed, see .sdkmanrc). -->
 		<java.version>21</java.version>
-		<greenmail.version>2.1.16</greenmail.version>
+		<greenmail.version>2.1.18</greenmail.version>
 		<!-- Merged unit+IT line-coverage floor enforced by jacoco:check on verify.
 		     Regression guard, not a target — ratchet toward 0.80 (SECURITY.md). -->
 		<jacoco.line-coverage.minimum>0.70</jacoco.line-coverage.minimum>
