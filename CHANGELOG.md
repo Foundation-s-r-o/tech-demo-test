@@ -4,6 +4,14 @@ All notable changes per release. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Security
+
+- Spring Boot 4.2.1 brings Tomcat 11.0.30, which fixes CVE-2026-118028 (critical, RewriteValve; the application does not configure that valve).
+
+### Changed
+
+- Dependency updates: springdoc 3.3.0, GreenMail 2.1.18 (tests), idna 3.22 (`db/`), Maven 3.10.3 (wrapper).
+
 ## [0.3.1] - 2026-12-03
 
 ### Security
