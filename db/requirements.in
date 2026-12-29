@@ -3,5 +3,5 @@
 # Regenerate: uv pip compile requirements.in -o requirements.txt --python-version 3.11
 requests>=2.33.0
 # Security minimums for transitive dependencies. Tools that resolve this file directly (FOSSA) must not pick older versions.
-urllib3>=2.7.0
+urllib3>=2.8.1
 idna>=3.22
